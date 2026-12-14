@@ -3402,7 +3402,7 @@ function pullCloud(silent,quiet){
  return fetch(syncURL(),{method:'GET',cache:'no-store'})
   .then(r=>{if(r.status===404)return null;if(!r.ok)throw 0;return r.json();})
   .then(remote=>{
-   if(remote){S=mergeState(S,remote);localStorage.setItem(KEY,JSON.stringify(S));}
+   if(remote){S=mergeState(S,remote);CARDS=null;localStorage.setItem(KEY,JSON.stringify(S));}
    setSyncStatus('ok');
    if(!quiet){paint();renderDash();schedulePush();}
    if(!silent)toast('Прогресс подтянут с облака');
@@ -6109,8 +6109,9 @@ const DIAG_CARDS=[
    if(String(c.id).startsWith('diag_')){if(allowDiag)set.add(c.id);continue;}
    const raw=String(c.front||'').trim();
    const base=raw.split(/[—–(]/)[0].trim().toLowerCase();
-   const paren=(raw.match(/\(([^)]{3,40})\)/)||[])[1];
-   const terms=[base,paren?paren.trim().toLowerCase():''].filter(t=>t&&t.length>=3);
+   const parenRaw=(raw.match(/\(([^)]{3,40})\)/)||[])[1]||'';
+   const paren=/^[A-Za-z0-9\s:\/&+-]{3,40}$/.test(parenRaw.trim())?parenRaw.trim().toLowerCase():'';
+   const terms=[base,paren].filter(t=>t&&t.length>=3);
    if(terms.some(t=>new RegExp('(?:^|[^a-zа-яё0-9])'+escRe(t)+'(?=$|[^a-zа-яё0-9])','i').test(text)))set.add(c.id);
   }
   SC_MATCHED=set;
@@ -6119,7 +6120,6 @@ const DIAG_CARDS=[
  function cardInScope(c){
   if(cardScope()==='all')return true;
   if(c.src==='Урок')return true;
-  if(S.cards&&S.cards[c.id])return true; // уже начатые карточки не теряем
   return ensureCardScopeCache().has(c.id);
  }
  window.setCardScope=function(mode){
@@ -6169,7 +6169,7 @@ const DIAG_CARDS=[
   if(!bar){bar=document.createElement('div');bar.id='v26-cscope';bar.className='difseg';bar.style.margin='0 0 14px';st.before(bar);}
   const all=buildCards(),matched=ensureCardScopeCache();
   let inDone=0;
-  for(const c of all){if(c.src==='Урок'||(S.cards&&S.cards[c.id])||matched.has(c.id))inDone++;}
+  for(const c of all){if(c.src==='Урок'||matched.has(c.id))inDone++;}
   const sc=cardScope();
   bar.innerHTML=
    '<button type="button" class="difbtn'+(sc==='done'?' on':'')+'" onclick="setCardScope(\'done\')">🎯 Только пройденные уроки ('+inDone+')</button>'+

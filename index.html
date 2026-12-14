@@ -3334,7 +3334,7 @@ function load(){
  }catch(e){}
  return s;
 }
-function save(s){try{localStorage.setItem(KEY,JSON.stringify(s||S));}catch(e){if(!save._w){save._w=1;toast('Память браузера заполнена: прогресс сохраняется только в облако');}}schedulePush();}
+function save(s){const o=s||S;o.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){if(!save._w){save._w=1;toast('Память браузера заполнена: прогресс сохраняется только в облако');}}schedulePush();}
 function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function tc(){if(S.tc.date!==today())S.tc={date:today(),cards:0,lessons:0,exam:0};return S.tc;}
 function markActivity(){
@@ -3412,7 +3412,11 @@ function pullCloud(silent,quiet){
 }
 function mergeState(a,b){
  if(!b||typeof b!=='object')return a;
+ if((b.resetTs||0)>(a.resetTs||0)&&(b.resetTs||0)>(a.ts||0)){
+  return Object.assign({done:[],notes:{},days:{},cards:{},exams:[],last:null,xp:0,tc:{},syncBucket:'',syncOn:true,graderUrl:'',topicStats:{},caseAnswers:{},casesDone:{},mastery:{},chal:null,transfer:{plans:[],checkins:[]},calib:{},situ:{},chk:{},errLog:[],proj:{biz:'',steps:{}},rp:{},speed:{best:0,runs:0},midchk:{},notesMig:{},iqDone:{},weakPatterns:[],examWrong:[],theme:a.theme||'auto',cloud24:1},b,{ts:b.resetTs});
+ }
  const m=Object.assign({},b,a);
+ m.resetTs=Math.max(a.resetTs||0,b.resetTs||0);m.ts=Math.max(a.ts||0,b.ts||0);
  m.xp=Math.max(a.xp||0,b.xp||0);
  m.done=[...new Set([...(a.done||[]),...(b.done||[])])];
  m.days=Object.assign({},b.days||{},a.days||{});

@@ -1,4 +1,4 @@
-const CACHE = 'msa-v26-1';
+const CACHE = 'msa-v26-8';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (e) => {

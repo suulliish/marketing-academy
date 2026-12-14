@@ -6085,31 +6085,38 @@ const DIAG_CARDS=[
   return arr;
  };
 
- // Умный фильтр карточек: по умолчанию «только по пройденным урокам» (без спойлеров будущих тем)
- let SC_KEY='',SC_TEXT='';
+ // Умный фильтр карточек с кэшем Set по SC_KEY (убирает 570ms лаг регексов на 68 уроках)
+ let SC_KEY='',SC_MATCHED=null,SC_TOTAL=0;
  function cardScope(){return S.cardScope==='all'?'all':'done';}
- function allowedLessonText(){
+ function escRe(s){return String(s).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}
+ function ensureCardScopeCache(){
   const doneLs=S.done.filter(isLesson);
   const lids=doneLs.length?doneLs:(()=>{const nx=typeof nextLesson==='function'?nextLesson():null;return nx?[nx.id]:['f1'];})();
-  const key=lids.join(',');
-  if(key!==SC_KEY){
-   SC_KEY=key;
-   SC_TEXT=lids.map(id=>{const el=document.getElementById(id);return el?(el.textContent||'').toLowerCase():'';}).join('\n');
+  const all=buildCards();
+  const key=lids.join(',')+'|'+all.length;
+  if(SC_MATCHED&&key===SC_KEY)return SC_MATCHED;
+  SC_KEY=key;
+  SC_TOTAL=all.length;
+  const text=lids.map(id=>{const el=document.getElementById(id);return el?(el.textContent||'').toLowerCase():'';}).join('\n');
+  const set=new Set();
+  const allowDiag=lids.includes('m6')||lids.length>=10;
+  for(const c of all){
+   if(c.src==='Урок'){set.add(c.id);continue;}
+   if(String(c.id).startsWith('diag_')){if(allowDiag)set.add(c.id);continue;}
+   const raw=String(c.front||'').trim();
+   const base=raw.split(/[—–(]/)[0].trim().toLowerCase();
+   const paren=(raw.match(/\(([^)]{3,40})\)/)||[])[1];
+   const terms=[base,paren?paren.trim().toLowerCase():''].filter(t=>t&&t.length>=3);
+   if(terms.some(t=>new RegExp('(?:^|[^a-zа-яё0-9])'+escRe(t)+'(?=$|[^a-zа-яё0-9])','i').test(text)))set.add(c.id);
   }
-  return {lids,text:SC_TEXT};
+  SC_MATCHED=set;
+  return set;
  }
- function escRe(s){return String(s).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}
  function cardInScope(c){
   if(cardScope()==='all')return true;
   if(c.src==='Урок')return true;
   if(S.cards&&S.cards[c.id])return true; // уже начатые карточки не теряем
-  const {lids,text}=allowedLessonText();
-  if(String(c.id).startsWith('diag_'))return lids.includes('m6')||lids.length>=10;
-  const raw=String(c.front||'').trim();
-  const base=raw.split(/[—–(]/)[0].trim().toLowerCase();
-  const paren=(raw.match(/\(([^)]{3,40})\)/)||[])[1];
-  const terms=[base,paren?paren.trim().toLowerCase():''].filter(t=>t&&t.length>=3);
-  return terms.some(t=>new RegExp('(?:^|[^a-zа-яё0-9])'+escRe(t)+'(?=$|[^a-zа-яё0-9])','i').test(text));
+  return ensureCardScopeCache().has(c.id);
  }
  window.setCardScope=function(mode){
   S.cardScope=mode==='all'?'all':'done';
@@ -6156,7 +6163,9 @@ const DIAG_CARDS=[
   const st=document.getElementById('tr-stats');if(!st)return;
   let bar=document.getElementById('v26-cscope');
   if(!bar){bar=document.createElement('div');bar.id='v26-cscope';bar.className='difseg';bar.style.margin='0 0 14px';st.before(bar);}
-  const all=buildCards(),inDone=all.filter(c=>{const prev=S.cardScope;S.cardScope='done';const ok=cardInScope(c);S.cardScope=prev;return ok;}).length;
+  const all=buildCards(),matched=ensureCardScopeCache();
+  let inDone=0;
+  for(const c of all){if(c.src==='Урок'||(S.cards&&S.cards[c.id])||matched.has(c.id))inDone++;}
   const sc=cardScope();
   bar.innerHTML=
    '<button type="button" class="difbtn'+(sc==='done'?' on':'')+'" onclick="setCardScope(\'done\')">🎯 Только пройденные уроки ('+inDone+')</button>'+
@@ -6778,34 +6787,32 @@ function ansSprint(pick){
  SP_ST.cur=nextSprintQ();
  renderLab();
 }
+function stopSprint(){if(SP_ST&&SP_ST.tid){clearInterval(SP_ST.tid);SP_ST.tid=null;}}
 if(typeof renderLab==='function'){
  const baseRenderLab=renderLab;
  window.renderLab=function(){
   const host=document.getElementById('lab-body');if(!host)return;
+  if(LAB_TAB!=='sprint')stopSprint();
   const tabs='<div class="v26-tabs">'+
    [['tasks','Задачи уроков ('+calcBank().length+')'],['gen','🎲 Генератор (12 формул)'],['sprint','⚡ Спринт 90 сек']].map(t=>'<button type="button" class="v26-tab'+(LAB_TAB===t[0]?' on':'')+'" data-lt="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>';
   if(LAB_TAB==='tasks'){
-   baseRenderLab();
+   const all=calcBank().map((t,i)=>Object.assign({i},t));
    const doneSet=new Set(S.done.filter(isLesson));
    const curNxt=typeof nextLesson==='function'?nextLesson():null;
    if(!doneSet.size&&curNxt)doneSet.add(curNxt.id);
    const labScope=S.labScope==='all'?'all':'done';
-   const cards=[...host.querySelectorAll('.calc-box')];
-   let matchedCnt=0;
-   cards.forEach(el=>{
-    const cid=(el.id||'').replace(/^calc-/,'');
-    const item=calcBank().find(x=>x.id===cid);
-    const inDone=!item||!item.lesson||doneSet.has(item.lesson);
-    if(inDone)matchedCnt++;
-    if(labScope==='done'&&!inDone)el.style.display='none';
-   });
+   const inDoneList=all.filter(t=>!t.lesson||doneSet.has(t.lesson)||calcSt(t.i).ok);
+   const shown=labScope==='done'?inDoneList:all;
+   const doneCnt=shown.filter(t=>calcSt(t.i).ok).length;
+   const groups={};shown.forEach(t=>{(groups[t.lesson]=groups[t.lesson]||[]).push(t);});
    const scopeBar='<div class="difseg" style="margin:0 0 12px">'+
-    '<button type="button" class="difbtn'+(labScope==='done'?' on':'')+'" onclick="S.labScope=\'done\';save();renderLab()">🎯 По пройденным ('+matchedCnt+')</button>'+
-    '<button type="button" class="difbtn'+(labScope==='all'?' on':'')+'" onclick="S.labScope=\'all\';save();renderLab()">📚 Все ('+calcBank().length+')</button></div>';
-   host.insertAdjacentHTML('afterbegin',tabs+scopeBar);
-   if(labScope==='done'&&matchedCnt===0){
-    host.insertAdjacentHTML('beforeend','<div class="co" style="margin-top:10px">В пройденных уроках пока нет расчётных задач — переключись на «📚 Все» или открой вкладку «🎲 Генератор».</div>');
-   }
+    '<button type="button" class="difbtn'+(labScope==='done'?' on':'')+'" onclick="S.labScope=\'done\';save();renderLab()">🎯 По пройденным ('+inDoneList.length+')</button>'+
+    '<button type="button" class="difbtn'+(labScope==='all'?' on':'')+'" onclick="S.labScope=\'all\';save();renderLab()">📚 Все ('+all.length+')</button></div>';
+   host.innerHTML=tabs+scopeBar+
+    '<div class="kpis"><div class="kpi"><b>'+doneCnt+'/'+shown.length+'</b><span>задач решено</span></div></div>'+
+    (shown.length
+     ?Object.keys(groups).map(l=>'<div class="sec-t" style="margin-top:22px">'+esc(groups[l][0].lesson_title||l)+' <a href="#'+l+'" onclick="show(\''+l+'\');return false" style="font-size:13px">→ к уроку</a></div>'+groups[l].map(calcCard).join('')).join('')
+     :'<div class="co" style="margin-top:10px">В пройденных уроках пока нет расчётных задач (они начинаются с Ценообразования и Юнит-экономики). Переключись на «📚 Все» или открой вкладку «🎲 Генератор».</div>');
    host.querySelectorAll('.v26-tab').forEach(b=>b.onclick=()=>{LAB_TAB=b.dataset.lt;renderLab();});
    return;
   }
@@ -6999,7 +7006,7 @@ function renderProject(){
     '</div></div>';
   }).join('');
 
- host.querySelector('#pj-biz').oninput=e=>{ps.biz=e.target.value;save();};
+ host.querySelector('#pj-biz').oninput=e=>{ps.biz=e.target.value;saveDebounced();};
  host.querySelector('#pj-md').onclick=exportProjectMD;
  host.querySelector('#pj-print').onclick=()=>{host.querySelectorAll('[data-pjb]').forEach(b=>b.hidden=false);setTimeout(()=>window.print(),100);};
  host.querySelectorAll('[data-pjt]').forEach(h=>h.onclick=()=>{
@@ -7008,7 +7015,7 @@ function renderProject(){
  });
  steps.forEach(s=>{
   const ta=host.querySelector('#pj-ta-'+s.id);
-  if(ta)ta.oninput=()=>{ps.steps[s.id]=Object.assign(ps.steps[s.id]||{},{ans:ta.value,ts:Date.now()});save();};
+  if(ta)ta.oninput=()=>{ps.steps[s.id]=Object.assign(ps.steps[s.id]||{},{ans:ta.value,ts:Date.now()});saveDebounced();};
   const aib=host.querySelector('[data-pjai="'+s.id+'"]');
   if(aib)aib.onclick=()=>checkProjectStepAI(s);
   const clb=host.querySelector('[data-pjcl="'+s.id+'"]');
@@ -7314,7 +7321,21 @@ window.nextLesson=function(fromId){
  return nxt?{id:nxt.dataset.t,title:cleanTitle(nxt)}:null;
 };
 
-// Фильтр «Только пройденные уроки» в Тренажёре мышления (#think)
+// Быстрый поиск без layout-thrashing (кэшируем textContent вместо 314 reflow innerText на каждую букву)
+window.srch=function(box,sel){
+ const v=(box&&box.value||'').toLowerCase().trim();
+ const nodes=document.querySelectorAll(sel);
+ for(let i=0;i<nodes.length;i++){
+  const c=nodes[i];
+  if(c._srch===undefined)c._srch=(c.textContent||'').toLowerCase();
+  c.classList.toggle('hide',Boolean(v)&&!c._srch.includes(v));
+ }
+};
+let SAVE_DEB=null;
+function saveDebounced(){clearTimeout(SAVE_DEB);SAVE_DEB=setTimeout(()=>{SAVE_DEB=null;save();},300);}
+window.addEventListener('beforeunload',()=>{if(SAVE_DEB){clearTimeout(SAVE_DEB);SAVE_DEB=null;save();}});
+
+// Фильтр «Только пройденные уроки» в Тренажёре мышления (#think): think_links мапит thinkId -> [lessonIds]!
 if(typeof renderThink==='function'&&!renderThink._v26sc){
  const baseRTk=renderThink;
  window.renderThink=function(){
@@ -7323,20 +7344,40 @@ if(typeof renderThink==='function'&&!renderThink._v26sc){
   const host=document.getElementById('think-body');if(!host)return r;
   const doneLs=S.done.filter(isLesson);
   const curNxt=nextLesson();
-  const lids=doneLs.length?doneLs:(curNxt?[curNxt.id]:['f1']);
+  const lidSet=new Set(doneLs.length?doneLs:(curNxt?[curNxt.id]:['f1']));
   const tl=v26ThinkLinks();
   const allowedIds=new Set();
-  lids.forEach(lid=>(tl[lid]||[]).forEach(tid=>allowedIds.add(tid)));
+  for(const tid in tl){
+   if((tl[tid]||[]).some(lid=>lidSet.has(lid)))allowedIds.add(tid);
+  }
   const thScope=S.thinkScope==='all'?'all':'done';
   const cards=[...host.querySelectorAll('.ccases .ccase')];
   let matched=0;
+  let firstUndoneId=null;
   cards.forEach(el=>{
    const m=(el.getAttribute('onclick')||'').match(/THI='([^']+)'/);
    const tid=m?m[1]:'';
-   const inDone=allowedIds.has(tid)||Boolean((S.think||{})[tid]&&S.think[tid].done);
-   if(inDone)matched++;
+   const st=(S.think||{})[tid]||{};
+   const inDone=allowedIds.has(tid)||Boolean(st.done);
+   if(inDone){
+    matched++;
+    if(!st.done&&!firstUndoneId)firstUndoneId=tid;
+   }
    if(thScope==='done'&&!inDone)el.style.display='none';
   });
+  // Обновляем баннер «Задача дня», чтобы он не сливал будущие темы в режиме «По пройденным»
+  const bann=host.querySelector('.pbann');
+  if(bann&&thScope==='done'){
+   if(firstUndoneId){
+    const dObj=thinkBank().find(x=>x.id===firstUndoneId);
+    if(dObj){
+     bann.setAttribute('onclick',"THI='"+dObj.id+"';renderThink()");
+     const sp=bann.querySelector('span');if(sp)sp.textContent=dObj.title;
+    }
+   }else{
+    bann.style.display='none';
+   }
+  }
   const bar='<div class="difseg" style="margin:12px 0 6px">'+
    '<button type="button" class="difbtn'+(thScope==='done'?' on':'')+'" onclick="S.thinkScope=\'done\';save();renderThink()">🎯 По пройденным урокам ('+matched+')</button>'+
    '<button type="button" class="difbtn'+(thScope==='all'?' on':'')+'" onclick="S.thinkScope=\'all\';save();renderThink()">📚 Все ('+thinkBank().length+')</button></div>';
@@ -7845,6 +7886,7 @@ function initV26(){
  if(typeof show==='function'&&!show._v26){
   const baseShow=show;
   window.show=function(id){
+   if(id!=='lab')stopSprint();
    baseShow.apply(this,arguments);
    if(id==='roleplay')renderRoleplay();
    if(id==='project')renderProject();

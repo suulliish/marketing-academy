@@ -6080,6 +6080,90 @@ const DIAG_CARDS=[
   }
   return arr;
  };
+
+ // Умный фильтр карточек: по умолчанию «только по пройденным урокам» (без спойлеров будущих тем)
+ let SC_KEY='',SC_TEXT='';
+ function cardScope(){return S.cardScope==='all'?'all':'done';}
+ function allowedLessonText(){
+  const doneLs=S.done.filter(isLesson);
+  const lids=doneLs.length?doneLs:(()=>{const nx=typeof nextLesson==='function'?nextLesson():null;return nx?[nx.id]:['f1'];})();
+  const key=lids.join(',');
+  if(key!==SC_KEY){
+   SC_KEY=key;
+   SC_TEXT=lids.map(id=>{const el=document.getElementById(id);return el?(el.textContent||'').toLowerCase():'';}).join('\n');
+  }
+  return {lids,text:SC_TEXT};
+ }
+ function cardInScope(c){
+  if(cardScope()==='all')return true;
+  if(c.src==='Урок')return true;
+  if(S.cards&&S.cards[c.id])return true; // уже начатые карточки не теряем
+  const {lids,text}=allowedLessonText();
+  if(String(c.id).startsWith('diag_'))return lids.includes('m6')||lids.length>=10;
+  const raw=String(c.front||'').trim();
+  const base=raw.split(/[—–(]/)[0].trim().toLowerCase();
+  const paren=(raw.match(/\(([^)]{3,40})\)/)||[])[1];
+  const terms=[base,paren?paren.trim().toLowerCase():''].filter(t=>t&&t.length>=3);
+  return terms.some(t=>text.includes(t));
+ }
+ window.setCardScope=function(mode){
+  S.cardScope=mode==='all'?'all':'done';
+  save();
+  if(typeof renderTrainer==='function')renderTrainer();
+  if(typeof paint==='function')paint();
+ };
+ window.dueCards=function(){
+  const now=Date.now(),out=[];let fresh=0;
+  for(const c of buildCards()){
+   if(!cardInScope(c))continue;
+   const st=S.cards[c.id];
+   if(!st){if(fresh<15){out.push(c);fresh++;}continue;}
+   if(st.due<=now)out.push(c);
+  }
+  return out;
+ };
+ window.buildSession=function(){
+  const now=Date.now(),nw=[],due=[];
+  for(const c of buildCards()){
+   if(!cardInScope(c))continue;
+   const st=S.cards[c.id];
+   if(!st){nw.push(c);continue;}
+   if(st.due<=now)due.push(c);
+  }
+  const seed=hashStr(today()+'|'+nw.length+'|'+due.length+'|'+cardScope());
+  const npick=sShuffle(nw,seed).slice(0,typeof SESS_NEW!=='undefined'?SESS_NEW:12);
+  const dpick=sShuffle(due,seed^0x9e3779b9).slice(0,typeof SESS_DUE!=='undefined'?SESS_DUE:50);
+  const seq=[];let di=0,ni=0;
+  while(di<dpick.length||ni<npick.length){
+   const wantNew=ni<npick.length&&(di>=dpick.length||(di+ni)%3===2);
+   if(wantNew)seq.push({c:npick[ni++],isNew:true});
+   else if(di<dpick.length)seq.push({c:dpick[di++],isNew:false});
+  }
+  const out=[];
+  seq.forEach(item=>{
+   if(item.isNew){out.push({c:item.c,mode:'intro'});out.push({c:item.c,mode:'test'});}
+   else out.push({c:item.c,mode:'test'});
+  });
+  return out;
+ };
+ function renderCardScopeBar(){
+  const tr=document.getElementById('trainer');if(!tr)return;
+  const st=document.getElementById('tr-stats');if(!st)return;
+  let bar=document.getElementById('v26-cscope');
+  if(!bar){bar=document.createElement('div');bar.id='v26-cscope';bar.className='difseg';bar.style.margin='0 0 14px';st.before(bar);}
+  const all=buildCards(),inDone=all.filter(c=>{const prev=S.cardScope;S.cardScope='done';const ok=cardInScope(c);S.cardScope=prev;return ok;}).length;
+  const sc=cardScope();
+  bar.innerHTML=
+   '<button type="button" class="difbtn'+(sc==='done'?' on':'')+'" onclick="setCardScope(\'done\')">🎯 Только пройденные уроки ('+inDone+')</button>'+
+   '<button type="button" class="difbtn'+(sc==='all'?' on':'')+'" onclick="setCardScope(\'all\')">📚 Весь курс ('+all.length+')</button>';
+ }
+ const baseRT=typeof renderTrainer==='function'?renderTrainer:null;
+ if(baseRT){
+  window.renderTrainer=function(){
+   renderCardScopeBar();
+   return baseRT.apply(this,arguments);
+  };
+ }
 })();
 
 function fsrsInit(st){

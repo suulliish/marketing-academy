@@ -795,6 +795,67 @@ html[data-theme="light"] .nbx mark[data-c="o"]{background:#ffc98f}
 .v26-pnext{display:flex;justify-content:flex-end;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
 @media(max-width:640px){.v26-phub{padding:14px}.v26-ptab{font-size:12.5px;padding:6px 10px}}
 
+/* ===== v26.4: ИИ-коуч, Единое окно дня и чистый сайдбар ===== */
+.v26-coach{margin-top:14px;padding:16px 18px;border:1.5px solid var(--accent);border-radius:14px;background:color-mix(in srgb,var(--accent) 6%,var(--card))}
+.v26-ch-h{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;font-size:13.5px}
+.v26-ch-badge{background:var(--accent);color:#fff;padding:3px 10px;border-radius:999px;font-weight:700;font-size:12px}
+.v26-ch-sec{font-size:14px;margin-bottom:8px;line-height:1.5}
+.v26-ch-qs{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0}
+.v26-ch-qt{font-weight:700;font-size:13.5px;margin-bottom:6px;color:var(--ink)}
+.v26-ch-qs ol{margin:0 0 0 18px;padding:0;font-size:14px;line-height:1.55}
+.v26-ch-qs li{margin:4px 0}
+.v26-ch-chal{font-size:14px;margin:8px 0 12px;padding:8px 12px;border-left:3px solid var(--accent);background:var(--bg);border-radius:6px}
+.v26-ch-acts{display:flex;gap:8px;flex-wrap:wrap}
+.v26-ch-growth{margin:6px 0 8px;padding:8px 12px;border-radius:8px;background:var(--okbg);border:1px solid var(--okline);color:var(--ok);font-size:13.5px}
+.v26-ch-rew{margin-top:12px;padding:14px 16px;border-radius:12px;border:1px solid var(--okline);background:color-mix(in srgb,var(--okbg) 60%,var(--card));font-size:14.5px;line-height:1.6}
+.v26-ch-rew .ct{display:block;font-weight:800;color:var(--ok);margin-bottom:6px;font-size:13.5px}
+.v26-mcoach{margin-top:10px;padding:12px 14px;border-radius:10px;border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 5%,var(--card));font-size:13.5px;line-height:1.55}
+.v26-mc-q{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+
+/* Единое окно дня (Миссия дня) */
+.v26-mission{margin:0 0 22px;padding:20px;border:1.5px solid color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:16px;background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 6%,var(--card)),var(--card));box-shadow:0 4px 18px rgba(0,0,0,.04)}
+.v26-ms-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.v26-ms-eyebrow{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--accent)}
+.v26-ms-title{margin:3px 0 0;font-size:20px;font-weight:800;letter-spacing:-.01em}
+.v26-ms-auto{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);cursor:pointer;user-select:none;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg)}
+.v26-ms-list{display:flex;flex-direction:column;gap:8px;margin:10px 0 14px}
+.v26-ms-step{display:flex;align-items:center;gap:12px;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer;transition:transform .12s ease,border-color .15s ease,background .15s ease}
+.v26-ms-step:hover{border-color:var(--accent);transform:translateY(-1px)}
+.v26-ms-step.next{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,var(--card));box-shadow:0 2px 10px color-mix(in srgb,var(--accent) 12%,transparent)}
+.v26-ms-step.done{opacity:.76;background:var(--bg)}
+.v26-ms-num{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex-shrink:0;border:1.5px solid var(--line);color:var(--muted);background:var(--bg)}
+.v26-ms-step.next .v26-ms-num{background:var(--accent);border-color:var(--accent);color:#fff}
+.v26-ms-step.done .v26-ms-num{background:var(--okbg);border-color:var(--okline);color:var(--ok)}
+.v26-ms-body{flex:1;min-width:0}
+.v26-ms-st{font-weight:700;font-size:14.5px;line-height:1.3}
+.v26-ms-sub{font-size:12.5px;color:var(--muted);margin-top:2px}
+.v26-ms-go{font-size:12.5px;font-weight:700;color:var(--accent);white-space:nowrap}
+.v26-ms-step.done .v26-ms-go{color:var(--muted);font-weight:600}
+.v26-ms-foot{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.v26-ms-wp{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.v26-wp-pill{background:var(--bg);border:1px solid var(--line);color:var(--ink);padding:2px 9px;border-radius:999px;font-size:12px}
+
+/* Плавающая панель миссии дня */
+.v26-mbar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:920;max-width:min(760px,calc(100vw - 28px));width:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 14px;border-radius:14px;border:1.5px solid var(--accent);background:var(--card);box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.v26-mbar.done{border-color:var(--ok);background:color-mix(in srgb,var(--okbg) 85%,var(--card))}
+.v26-mb-info{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;line-height:1.35}
+.v26-mb-acts{display:flex;gap:6px;flex-wrap:wrap}
+.v26-mb-acts .bigbtn{padding:6px 12px;font-size:12.5px;margin:0}
+
+/* Сворачиваемый справочник в сайдбаре */
+.v26-refgrp{margin:14px 6px 18px;border-top:1px solid var(--line);padding-top:10px}
+.v26-refgrp summary{cursor:pointer;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:6px 8px;border-radius:8px;list-style:none}
+.v26-refgrp summary::-webkit-details-marker{display:none}
+.v26-refgrp summary:hover{color:var(--ink);background:var(--bg)}
+.v26-reflist{margin-top:4px}
+
+@media(max-width:640px){
+ .v26-mission{padding:15px}
+ .v26-ms-step{padding:10px}
+ .v26-ms-go{display:none}
+ .v26-mbar{left:10px;right:10px;transform:none;bottom:68px;max-width:none;padding:9px 11px}
+}
+
 </style></head><body><div class="app">
 <aside class="side"><div class="brand">Marketing <span>Systems</span> Academy</div>
 <div class="sub">Путь к senior-маркетологу · теория + система + мастерство</div>
@@ -6040,6 +6101,7 @@ if(baseNextCard){
    TQ.shift();TDONE++;tc().cards++;addXP(2);
   }
   markActivity();save();nextCard();
+  if(g>0&&typeof v26OnMissionEvent==='function')v26OnMissionEvent('cards');
  };
 }
 
@@ -6842,6 +6904,521 @@ function exportProjectMD(){
 }
 
 /* ---------- 10. Инициализация навигации, шапки и PWA ---------- */
+/* ---------- 11. ИИ-коуч: 2–3 шага доработки, разбор ошибок в тестах, память пробелов ---------- */
+const SITU_COACH={},CASE_COACH={},THINK_COACH={};
+function recordWeakPattern(tag){
+ const t=String(tag||'').trim();if(!t||t.length<3)return;
+ S.weakPatterns=Array.isArray(S.weakPatterns)?S.weakPatterns:[];
+ const k=t.toLowerCase();
+ const ex=S.weakPatterns.find(x=>String(x.tag||'').toLowerCase()===k);
+ if(ex){ex.n=(ex.n||1)+1;ex.ts=Date.now();}
+ else S.weakPatterns.push({tag:t,n:1,ts:Date.now()});
+ S.weakPatterns.sort((a,b)=>(b.n-a.n)||((b.ts||0)-(a.ts||0)));
+ S.weakPatterns=S.weakPatterns.slice(0,12);
+ save();
+}
+function getWeakPatterns(limit=4){
+ return (Array.isArray(S.weakPatterns)?S.weakPatterns:[]).slice(0,limit).map(x=>x.tag);
+}
+function renderCoachCard(j,opts){
+ const isFinal=j.stage==='final'||opts.forceFinal;
+ const maxSc=opts.maxScore||100;
+ const sc=Math.max(0,Math.min(maxSc,+j.score||0));
+ const good=maxSc===10?sc>=7:sc>=70;
+ if(!isFinal){
+  const qs=(j.guiding_questions||[]).filter(Boolean);
+  const str=(j.strengths||j.did||[]).filter(Boolean);
+  return '<div class="v26-coach">'+
+   '<div class="v26-ch-h"><span class="v26-ch-badge">🧭 ИИ-коуч · шаг '+opts.attempt+'</span><b>сейчас ~'+sc+'/'+maxSc+(j.verdict?' · '+esc(j.verdict):'')+'</b></div>'+
+   (str.length?'<div class="v26-ch-sec"><b>✓ Уже сильно:</b> '+str.map(esc).join('; ')+'</div>':'')+
+   (qs.length?'<div class="v26-ch-qs"><div class="v26-ch-qt">🤔 Подумай и докрути свой ответ (вопросы коуча):</div><ol>'+qs.map(q=>'<li>'+esc(q)+'</li>').join('')+'</ol></div>':'')+
+   (j.coach_challenge?'<div class="v26-ch-chal"><b>🎯 Что дописать сейчас:</b> '+esc(j.coach_challenge)+'</div>':'')+
+   '<div class="v26-ch-acts">'+
+    '<button type="button" class="bigbtn" onclick="'+opts.onRefine+'">✏️ Доработать ответ</button>'+
+    '<button type="button" class="bigbtn ghost" onclick="'+opts.onFinal+'">Показать итог и эталон сейчас</button>'+
+   '</div></div>';
+ }
+ const str=(j.strengths||j.did||[]).filter(Boolean);
+ const gaps=(j.gaps||j.missed||[]).filter(Boolean);
+ return '<div class="co '+(good?'tip':'')+'" style="margin-top:12px">'+
+  '<span class="ct">🏆 Итог: '+sc+'/'+maxSc+(j.verdict?' · '+esc(j.verdict):'')+(opts.xpNote||'')+'</span>'+
+  (j.growth?'<div class="v26-ch-growth">📈 <b>Твой рост с прошлой попытки:</b> '+esc(j.growth)+'</div>':'')+
+  (str.length?'<div><b>✓ Сильно:</b> '+str.map(esc).join('; ')+'</div>':'')+
+  (gaps.length?'<div style="margin-top:4px"><b>➖ Зоны роста:</b> '+gaps.map(esc).join('; ')+'</div>':'')+
+  (j.trap?'<div style="margin-top:4px"><b>🚩 Ловушка:</b> '+esc(j.trap)+'</div>':'')+
+  (j.next||j.ask?'<div style="margin-top:4px"><b>→ На будущее:</b> '+esc(j.next||j.ask)+'</div>':'')+
+  '</div>'+
+  (j.rewritten_senior?'<div class="v26-ch-rew"><span class="ct">✨ Твой же ответ, усиленный до уровня senior</span>'+esc(j.rewritten_senior)+'</div>':'')+
+  (opts.modelHtml||'');
+}
+window.v26FocusEl=function(id){
+ const el=document.getElementById(id);if(!el)return;
+ el.focus();el.scrollIntoView({behavior:'smooth',block:'center'});
+ try{el.setSelectionRange(el.value.length,el.value.length);}catch(e){}
+};
+
+window.submitSitu=function(id,forceFinal){
+ const s=situBank()[id];if(!s)return;
+ const ta=document.getElementById('situ-inp-'+id);const ans=(ta?ta.value:'').trim();
+ const box=document.getElementById('situ-res-'+id);if(!box)return;
+ const st=situSt(id);st.ans=ans;save();
+ if(ans.length<20){box.innerHTML='<div class="whybox">Напиши развёрнутый ответ (хотя бы пару абзацев) — тогда коучу будет что усиливать.</div>';return;}
+ const url=graderURL();
+ if(!url){box.innerHTML='<div class="co err"><span class="ct">ИИ-коуч недоступен</span>Облако сейчас не отвечает. Сверься с эталоном или нажми «📋 Скопировать для Claude»:</div>'+situModel(id);return;}
+ const sess=SITU_COACH[id]||(SITU_COACH[id]={attempt:0,history:[]});
+ const nextAttempt=sess.attempt+1;
+ box.innerHTML='<div class="whybox">🧭 ИИ-коуч читает твой ответ (попытка '+nextAttempt+')… 5–15 сек.</div>';
+ fetch(url+'/grade?k='+CLOUD_KEY,{method:'POST',headers:{'content-type':'application/json'},
+  body:JSON.stringify({kind:'case',coachMode:true,attempt:nextAttempt,final:Boolean(forceFinal),prevHistory:sess.history.slice(-2),weakPatterns:getWeakPatterns(4),
+   situation:s.scenario,question:s.question,rubric:s.rubric,model_answer:s.model_answer,red_flags:s.red_flags||[],answer:ans})})
+ .then(r=>r.json()).then(j=>{
+  if(j.error)throw new Error(j.error);
+  const sc=Math.max(0,Math.min(100,+j.score||0));
+  if(j.pattern_tag)recordWeakPattern(j.pattern_tag);
+  sess.attempt=nextAttempt;
+  sess.history.push({answer:ans,score:sc,questions:j.guiding_questions||[]});
+  const isFinal=j.stage==='final'||forceFinal||sc>=80||nextAttempt>=3;
+  let xpNote='';
+  if(isFinal){
+   const first=!st.done&&sc>=70;
+   const improved=sess.history.length>=2&&(sc-(sess.history[0].score||0))>=15;
+   st.done=st.done||sc>=70;st.best=Math.max(st.best||0,sc);
+   if(first){addXP(25);xpNote=' · +25 XP';}
+   if(improved){addXP(5);xpNote+=' · +5 XP за рост';}
+   if(sc>=70){tc().practice=(tc().practice||0)+1;markActivity();}
+   delete SITU_COACH[id];
+   save();paint();
+   if(typeof v26OnMissionEvent==='function')v26OnMissionEvent('practice');
+  }
+  box.innerHTML=renderCoachCard(j,{
+   attempt:nextAttempt,forceFinal:isFinal,maxScore:100,xpNote,
+   onRefine:'v26FocusEl(\'situ-inp-'+id+'\')',
+   onFinal:'submitSitu(\''+id+'\',true)',
+   modelHtml:'<details style="margin-top:10px"><summary style="cursor:pointer;color:var(--accent)">Сверить с общим эталоном курса</summary>'+situModel(id)+'</details>'
+  });
+ }).catch(e=>{const a=/401|authenticate|Invalid auth/i.test(e.message);box.innerHTML='<div class="co err"><span class="ct">'+(a?'ИИ не авторизован':'ИИ недоступен')+'</span>'+(a?'Облако не пустило запрос. Пока сверься с эталоном:':'('+esc(e.message)+') Сверься с эталоном сам:')+'</div>'+situModel(id);});
+};
+
+window.submitCase=async function(forceFinal){
+ const s=scenarios()[CASEI];if(!s)return;
+ const ans=(document.getElementById('case-inp')||{value:''}).value.trim();
+ const box=document.getElementById('case-result');if(!box)return;
+ if(ans.length<20){box.innerHTML='<div class="whybox">Напиши развёрнутый ответ (хотя бы пару абзацев) — тогда коучу будет что усиливать.</div>';return;}
+ const url=graderURL();
+ if(!url){box.innerHTML='<div class="co err"><span class="ct">ИИ недоступен</span>Пока показываю эталон для самопроверки:</div>'+modelBlock(s);return;}
+ const sess=CASE_COACH[CASEI]||(CASE_COACH[CASEI]={attempt:0,history:[]});
+ const nextAttempt=sess.attempt+1;
+ const btn=document.getElementById('case-submit');if(btn){btn.disabled=true;btn.textContent='🧭 Коуч читает ответ…';}
+ box.innerHTML='<div class="whybox">🧭 ИИ-коуч анализирует попытку '+nextAttempt+'… 10–25 сек.</div>';
+ try{
+  const r=await fetch(url+'/grade?k='+CLOUD_KEY,{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({kind:'case',coachMode:true,attempt:nextAttempt,final:Boolean(forceFinal),prevHistory:sess.history.slice(-2),weakPatterns:getWeakPatterns(4),
+    situation:s.situation,question:s.question,rubric:s.rubric,model_answer:s.model_answer,red_flags:s.red_flags||[],answer:ans})});
+  const j=await r.json();
+  if(!r.ok||j.error)throw new Error(j.error||('HTTP '+r.status));
+  const sc=Math.max(0,Math.min(100,+j.score||0));
+  if(j.pattern_tag)recordWeakPattern(j.pattern_tag);
+  sess.attempt=nextAttempt;
+  sess.history.push({answer:ans,score:sc,questions:j.guiding_questions||[]});
+  const isFinal=j.stage==='final'||forceFinal||sc>=80||nextAttempt>=3;
+  let xpNote='';
+  if(isFinal){
+   S.casesDone=S.casesDone||{};S.casesDone[CASEI]=Math.max(S.casesDone[CASEI]||0,sc);
+   const xp=10+Math.round(sc/5);xpNote=' · +'+xp+' XP';
+   markActivity();addXP(xp);tc().practice=(tc().practice||0)+1;save();
+   delete CASE_COACH[CASEI];
+   renderDash();
+   if(typeof v26OnMissionEvent==='function')v26OnMissionEvent('practice');
+  }
+  box.innerHTML=renderCoachCard(j,{
+   attempt:nextAttempt,forceFinal:isFinal,maxScore:100,xpNote,
+   onRefine:'v26FocusEl(\'case-inp\')',
+   onFinal:'submitCase(true)',
+   modelHtml:'<details style="margin-top:10px"><summary style="cursor:pointer;color:var(--accent)">Сверить с общим эталоном курса</summary>'+modelBlock(s)+'</details>'
+  });
+ }catch(e){
+  box.innerHTML='<div class="co err"><span class="ct">Не получилось оценить</span>'+esc(String(e.message||e))+'<br><br>Пока — эталон для самопроверки:</div>'+modelBlock(s);
+ }finally{if(btn){btn.disabled=false;btn.textContent='🤖 Проверить ответ у ИИ';}}
+};
+
+window.thAI=function(id,btn,forceFinal){
+ const d=thinkBank().find(x=>x.id===id);if(!d)return;
+ const ta=document.getElementById('th-ans');const ans=(ta?ta.value:'').trim();
+ const box=document.getElementById('th-ai');if(!box)return;
+ if(ans.length<15){box.innerHTML='<div class="whybox">Сначала запиши свой ход мысли: с чего начнёшь, какие гипотезы, как проверишь.</div>';return;}
+ const pick=((S.think||{})[id]||{}).pick;
+ const sess=THINK_COACH[id]||(THINK_COACH[id]={attempt:0,history:[]});
+ const nextAttempt=sess.attempt+1;
+ if(btn)btn.disabled=true;
+ box.innerHTML='<div class="whybox">🧭 ИИ-коуч разбирает ход мысли (шаг '+nextAttempt+')… 5–15 сек.</div>';
+ fetch(CLOUD_URL+'/grade?k='+CLOUD_KEY,{method:'POST',headers:{'content-type':'application/json'},
+  body:JSON.stringify({kind:'think',coachMode:true,attempt:nextAttempt,final:Boolean(forceFinal),prevHistory:sess.history.slice(-2),weakPatterns:getWeakPatterns(4),
+   type:TH_TYPES[d.type]||d.type,prompt:d.prompt,question:d.question,
+   options:d.options?thOrder(d).map((i,pos)=>'AB'[pos]+': '+d.options[i]).join('\n')+(pick!=null?'\nУченик выбрал: '+'AB'[thOrder(d).indexOf(pick)]:''):'',
+   steps:(d.steps||[]).map((s,i)=>(i+1)+'. '+s).join('\n'),expert:d.answer||'',trap:d.trap||'',answer:ans})})
+ .then(r=>r.json()).then(j=>{
+  if(j.error)throw new Error(j.error);
+  const sc=Math.max(0,Math.min(10,+j.score||0));
+  if(j.pattern_tag)recordWeakPattern(j.pattern_tag);
+  sess.attempt=nextAttempt;
+  sess.history.push({answer:ans,score:sc,questions:j.guiding_questions||[]});
+  const isFinal=j.stage==='final'||forceFinal||sc>=8||nextAttempt>=3;
+  if(isFinal){
+   S.think=S.think||{};
+   const st=S.think[id]=Object.assign(S.think[id]||{},{ai:Math.max(((S.think[id]||{}).ai||0),sc),done:true,ts:Date.now()});
+   tc().practice=(tc().practice||0)+1;markActivity();save();paint();
+   delete THINK_COACH[id];
+   if(typeof v26OnMissionEvent==='function')v26OnMissionEvent('practice');
+  }
+  box.innerHTML=renderCoachCard(j,{
+   attempt:nextAttempt,forceFinal:isFinal,maxScore:10,xpNote:'',
+   onRefine:'v26FocusEl(\'th-ans\')',
+   onFinal:'thAI(\''+id+'\',null,true)',
+   modelHtml:''
+  });
+ }).catch(e=>{box.innerHTML='<div class="co err"><span class="ct">ИИ недоступен</span>'+esc(String(e.message||e))+'. Можно открыть разбор эксперта.</div>';})
+ .finally(()=>{if(btn)btn.disabled=false;});
+};
+
+// Разбор ошибки в тестах («🤖 Почему мой вариант не сработал?»)
+const MCQ_CTX={};
+window.v26ExplainWrongMCQ=function(key,btn){
+ const ctx=MCQ_CTX[key];if(!ctx||!graderURL())return;
+ const host=btn.parentElement;
+ btn.disabled=true;btn.textContent='🧭 Коуч разбирает ловушку…';
+ fetch(graderURL()+'/grade?k='+CLOUD_KEY,{method:'POST',headers:{'content-type':'application/json'},
+  body:JSON.stringify({kind:'mcq_coach',lesson:ctx.lesson||'',question:ctx.q,picked:ctx.picked,correct:ctx.correct,why:ctx.why||''})})
+ .then(r=>r.json()).then(j=>{
+  if(j.error)throw new Error(j.error);
+  if(j.pattern_tag)recordWeakPattern(j.pattern_tag);
+  const el=document.createElement('div');el.className='v26-mcoach';
+  el.innerHTML='<div><b>🪤 Почему твой вариант сломался:</b> '+esc(j.trap||'')+'</div>'+
+   '<div style="margin-top:6px"><b>🧭 Правило на будущее:</b> '+esc(j.mental_shift||'')+'</div>'+
+   (j.check_q?'<div class="v26-mc-q"><b>⚡ Проверь себя:</b> '+esc(j.check_q)+'<details style="margin-top:4px"><summary style="cursor:pointer;color:var(--accent)">Показать ответ</summary><div>'+esc(j.check_a||'')+'</div></details></div>':'');
+  btn.replaceWith(el);
+ }).catch(e=>{btn.disabled=false;btn.textContent='🤖 Разобрать мою ошибку с коучем';toast('ИИ не ответил: '+e.message);});
+};
+if(typeof confMQ==='function'&&!confMQ._v26c){
+ const baseConfMQ=confMQ;
+ window.confMQ=function(sure){
+  const q=MQ&&MQ.qs?MQ.qs[MQ.i]:null;
+  const k=MQ?MQ.pend:null;
+  const r=baseConfMQ.apply(this,arguments);
+  if(q&&k!=null&&k!==q.c&&graderURL()){
+   const w=document.getElementById('mwhy');
+   if(w&&!w.querySelector('.v26-mcoach-btn')){
+    const key='mq_'+Date.now();
+    MCQ_CTX[key]={lesson:lessonTitle(q.lid||(MQ&&MQ.id)||''),q:q.q,picked:q.o[k]||'',correct:q.o[q.c]||'',why:q.why||''};
+    w.insertAdjacentHTML('beforeend','<div style="margin-top:8px"><button type="button" class="bigbtn ghost v26-mcoach-btn" style="padding:6px 12px;font-size:12.5px" onclick="v26ExplainWrongMCQ(\''+key+'\',this)">🤖 Почему мой вариант не сработал?</button></div>');
+   }
+  }
+  return r;
+ };
+ confMQ._v26c=1;
+}
+if(typeof examAns==='function'&&!examAns._v26c){
+ const baseExamAns=examAns;
+ window.examAns=function(el,ok){
+  const q=typeof EQ!=='undefined'&&EQ[EI]?EQ[EI]:null;
+  const picked=el?el.textContent.trim():'';
+  const r=baseExamAns.apply(this,arguments);
+  if(!ok&&q&&graderURL()){
+   const w=document.getElementById('ex-why');
+   const corr=(q.opts||[]).find(o=>o.correct);
+   if(w&&corr&&!w.querySelector('.v26-mcoach-btn')){
+    const key='ex_'+Date.now();
+    MCQ_CTX[key]={lesson:q.t||'',q:q.q,picked,correct:corr.text||'',why:q.why||''};
+    w.insertAdjacentHTML('beforeend','<div style="margin-top:8px"><button type="button" class="bigbtn ghost v26-mcoach-btn" style="padding:6px 12px;font-size:12.5px" onclick="v26ExplainWrongMCQ(\''+key+'\',this)">🤖 Почему мой вариант не сработал?</button></div>');
+   }
+  }
+  return r;
+ };
+ examAns._v26c=1;
+}
+
+/* ---------- 12. Единое окно дня («Миссия дня») + автовозврат + чистка меню ---------- */
+let MISSION_FLOW=null,MISSION_TIMER=null;
+function missionAutoReturnOn(){return S.missionAutoReturn!==false;}
+window.toggleMissionAutoReturn=function(v){S.missionAutoReturn=Boolean(v);save();};
+
+function buildDailyMission(){
+ const t=tc();
+ const due=dueCards().length;
+ const steps=[];
+ // Шаг 1: Карточки FSRS
+ const cardGoal=Math.min(Math.max(due,0),10);
+ const cardsDone=t.cards>=10||due===0;
+ steps.push({
+  key:'cards',
+  title:cardsDone?'Память разогрета (карточки)':'Разогрев памяти: '+cardGoal+' карточек',
+  sub:cardsDone?'На сегодня повторение закрыто':'Сделано '+Math.min(t.cards,10)+' из '+Math.max(cardGoal,1)+' · ~3 мин',
+  act:'trainer',
+  done:cardsDone,
+  eta:'3 мин'
+ });
+ // Шаг 2: Главный урок дня
+ const nxt=nextLesson();
+ const lesDone=t.lessons>=1||!nxt;
+ steps.push({
+  key:'lesson',
+  title:lesDone?'Урок дня сдан ✓':('Урок дня: '+nxt.title),
+  sub:lesDone?(nxt?'Можно взять следующий: '+nxt.title:'Все уроки курса пройдены!'):'Прочитай + сдай проверку мастерства · ~15 мин',
+  act:nxt?nxt.id:'home',
+  lid:nxt?nxt.id:null,
+  done:lesDone,
+  eta:'15 мин'
+ });
+ // Шаг 3: Живая практика дня (расчёт / ход мысли / ситуация / ролевая)
+ const prDone=(t.practice||0)>=1;
+ const prTarget=(S.done.length%2===0)?'lab':'think';
+ steps.push({
+  key:'practice',
+  title:prDone?'Живая практика закрыта ✓':(prTarget==='lab'?'Практика: 1 расчёт или спринт':'Практика: 1 разбор «Ход мысли»'),
+  sub:prDone?'Засчитано: расчёт, кейс, ход мысли или диалог':'Любая 1 задача в Практикуме, Мышлении или Ситуации урока · ~5 мин',
+  act:prTarget,
+  done:prDone,
+  eta:'5 мин'
+ });
+ // Шаг 4: Экзамен (раз в 3 дня)
+ const lastExam=S.exams.length?S.exams[S.exams.length-1].date:null;
+ const needExam=!lastExam||(new Date(today())-new Date(lastExam))/DAY>=3;
+ if(needExam||t.exam>=1){
+  steps.push({
+   key:'exam',
+   title:t.exam>=1?'Экзамен пройден ✓':'Контрольный замер: Экзамен (12 вопросов)',
+   sub:t.exam>=1?'Отлично — следующий замер через 3 дня':'Перемешанные темы курса · ~8 мин',
+   act:'exam',
+   done:t.exam>=1,
+   eta:'8 мин'
+  });
+ }
+ return steps;
+}
+
+window.startMissionStep=function(idx){
+ const steps=buildDailyMission();
+ const st=steps[idx]||steps.find(x=>!x.done);
+ if(!st||!st.act){show('home');return;}
+ MISSION_FLOW={key:st.key,title:st.title,act:st.act,lid:st.lid||null,startedAt:Date.now(),completed:false};
+ cancelMissionTimer();
+ if(st.act==='think')THI=null;
+ show(st.act);
+ renderMissionBar();
+};
+window.startNextMission=function(){
+ const steps=buildDailyMission();
+ const idx=steps.findIndex(x=>!x.done);
+ if(idx<0){toast('🏆 Миссия дня уже полностью закрыта!');show('home');return;}
+ startMissionStep(idx);
+};
+window.returnToMissionHome=function(){
+ cancelMissionTimer();
+ MISSION_FLOW=null;
+ renderMissionBar();
+ show('home');
+ const el=document.querySelector('.v26-mission');
+ if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
+};
+function cancelMissionTimer(){
+ if(MISSION_TIMER){clearInterval(MISSION_TIMER);MISSION_TIMER=null;}
+}
+window.v26CancelAutoReturn=function(){
+ cancelMissionTimer();
+ if(MISSION_FLOW)MISSION_FLOW._cd=null;
+ renderMissionBar();
+};
+
+function renderMissionBar(){
+ let bar=document.getElementById('v26-mbar');
+ const actView=document.querySelector('.view.active');
+ const onHome=!actView||actView.id==='home';
+ if(onHome||!MISSION_FLOW){
+  if(bar)bar.remove();
+  return;
+ }
+ const steps=buildDailyMission();
+ const doneCnt=steps.filter(s=>s.done).length;
+ const curIdx=steps.findIndex(s=>s.key===MISSION_FLOW.key);
+ const nextUndone=steps.findIndex(s=>!s.done);
+ if(!bar){
+  bar=document.createElement('div');bar.id='v26-mbar';bar.className='v26-mbar';
+  document.body.appendChild(bar);
+ }
+ bar.classList.toggle('done',Boolean(MISSION_FLOW.completed));
+ if(MISSION_FLOW.completed){
+  const hasNext=nextUndone>=0;
+  const cd=MISSION_FLOW._cd;
+  bar.innerHTML=
+   '<div class="v26-mb-info"><b>✅ Шаг выполнен!</b> <span>Миссия дня: '+doneCnt+' из '+steps.length+
+    (cd!=null?' · возврат в «Сегодня» через '+cd+'с':'')+'</span></div>'+
+   '<div class="v26-mb-acts">'+
+    (hasNext?'<button type="button" class="bigbtn" onclick="startMissionStep('+nextUndone+')">▶ Дальше: '+esc(steps[nextUndone].title.slice(0,32))+'</button>':'')+
+    '<button type="button" class="bigbtn '+(hasNext?'ghost':'')+'" onclick="returnToMissionHome()">🎯 В окно дня</button>'+
+    (cd!=null?'<button type="button" class="bigbtn ghost" onclick="v26CancelAutoReturn()">Остаться</button>':'')+
+   '</div>';
+ }else{
+  bar.innerHTML=
+   '<div class="v26-mb-info"><span class="v26-mb-dot">🎯</span><b>Миссия дня · шаг '+(curIdx>=0?curIdx+1:1)+'/'+steps.length+':</b> <span>'+esc(MISSION_FLOW.title)+'</span></div>'+
+   '<div class="v26-mb-acts"><button type="button" class="bigbtn ghost" onclick="returnToMissionHome()">← В окно дня</button></div>';
+ }
+}
+
+window.v26OnMissionEvent=function(evKey){
+ if(!MISSION_FLOW||MISSION_FLOW.completed)return;
+ const steps=buildDailyMission();
+ const st=steps.find(s=>s.key===MISSION_FLOW.key);
+ if(st&&st.done){
+  MISSION_FLOW.completed=true;
+  if(missionAutoReturnOn()){
+   cancelMissionTimer();
+   MISSION_FLOW._cd=4;
+   renderMissionBar();
+   MISSION_TIMER=setInterval(()=>{
+    if(!MISSION_FLOW||!MISSION_FLOW.completed){cancelMissionTimer();return;}
+    MISSION_FLOW._cd--;
+    if(MISSION_FLOW._cd<=0){
+     cancelMissionTimer();
+     returnToMissionHome();
+     toast('✅ Шаг миссии закрыт! Готов к следующему.');
+    }else{
+     renderMissionBar();
+    }
+   },1000);
+  }else{
+   renderMissionBar();
+  }
+ }
+};
+
+function renderMissionHubHTML(){
+ const steps=buildDailyMission();
+ const doneCnt=steps.filter(s=>s.done).length;
+ const pct=steps.length?Math.round(doneCnt/steps.length*100):100;
+ const nextIdx=steps.findIndex(s=>!s.done);
+ const wp=getWeakPatterns(4);
+ return '<div class="v26-mission">'+
+  '<div class="v26-ms-top">'+
+   '<div><div class="v26-ms-eyebrow">🎯 Единое окно дня · твой маршрут на сегодня</div>'+
+    '<h3 class="v26-ms-title">'+(nextIdx<0?'Миссия дня полностью закрыта 🏆':'Сегодня: '+doneCnt+' из '+steps.length+' шагов')+'</h3></div>'+
+   '<label class="v26-ms-auto" title="После завершения шага плавно возвращает обратно в окно дня"><input type="checkbox" '+(missionAutoReturnOn()?'checked':'')+' onchange="toggleMissionAutoReturn(this.checked)"> Автовозврат</label>'+
+  '</div>'+
+  '<div class="prog" style="margin:8px 0 12px"><div class="progb" style="width:'+pct+'%"></div></div>'+
+  '<div class="v26-ms-list">'+
+   steps.map((s,i)=>{
+    const isNext=i===nextIdx;
+    return '<div class="v26-ms-step'+(s.done?' done':'')+(isNext?' next':'')+'" onclick="startMissionStep('+i+')">'+
+     '<span class="v26-ms-num">'+(s.done?'✓':(i+1))+'</span>'+
+     '<div class="v26-ms-body"><div class="v26-ms-st">'+esc(s.title)+'</div><div class="v26-ms-sub">'+esc(s.sub)+'</div></div>'+
+     '<span class="v26-ms-go">'+(s.done?'Повторить':(isNext?'Начать ▶':'Открыть →'))+'</span>'+
+    '</div>';
+   }).join('')+
+  '</div>'+
+  '<div class="v26-ms-foot">'+
+   (nextIdx>=0
+    ?'<button type="button" class="bigbtn" onclick="startNextMission()">▶ '+(doneCnt>0?'Идём дальше: ':'Начать миссию: ')+esc(steps[nextIdx].title)+'</button>'
+    :'<button type="button" class="bigbtn" onclick="show(\'roleplay\')">🎭 Бонус: ролевой диалог</button> <button type="button" class="bigbtn ghost" onclick="show(\'project\')">🧭 Продолжить «Мой проект»</button>')+
+  '</div>'+
+  (wp.length?'<div class="v26-ms-wp">🧭 <b>Фокус твоего ИИ-коуча сейчас:</b> '+wp.map(x=>'<span class="v26-wp-pill">'+esc(x)+'</span>').join(' ')+'</div>':'')+
+ '</div>';
+}
+
+// Подключаем единое окно дня прямо в renderDash() и отслеживаем завершение шагов
+if(typeof renderDash==='function'&&!renderDash._v26m){
+ const baseDash=renderDash;
+ window.renderDash=function(){
+  const r=baseDash.apply(this,arguments);
+  const host=document.getElementById('dash');if(!host)return r;
+  // Заменяем старый простой список «План на сегодня» на полноценное «Единое окно дня»
+  const oldTp=host.querySelector('.tplan');
+  if(oldTp){
+   const prevSec=oldTp.previousElementSibling;
+   if(prevSec&&prevSec.classList.contains('sec-t')&&/План на сегодня/.test(prevSec.textContent))prevSec.remove();
+   oldTp.remove();
+  }
+  const existing=host.querySelector('.v26-mission');
+  if(existing)existing.remove();
+  host.insertAdjacentHTML('afterbegin',renderMissionHubHTML());
+  return r;
+ };
+ renderDash._v26m=1;
+}
+
+// Хуки событий завершения шагов (карточки, урок, экзамен, расчёт, мышление)
+if(typeof finishMastery==='function'&&!finishMastery._v26m){
+ const baseFM=finishMastery;
+ window.finishMastery=function(){
+  const before=S.done.length;
+  const r=baseFM.apply(this,arguments);
+  if(S.done.length>before)v26OnMissionEvent('lesson');
+  return r;
+ };
+ finishMastery._v26m=1;
+}
+if(typeof checkCalc==='function'&&!checkCalc._v26m){
+ const baseCC=checkCalc;
+ window.checkCalc=function(id){
+  const wasOk=Boolean((S.calc||{})[id]&&S.calc[id].ok);
+  const r=baseCC.apply(this,arguments);
+  if(!wasOk&&(S.calc||{})[id]&&S.calc[id].ok){
+   tc().practice=(tc().practice||0)+1;save();
+   v26OnMissionEvent('practice');
+  }
+  return r;
+ };
+ checkCalc._v26m=1;
+}
+if(typeof thRate==='function'&&!thRate._v26m){
+ const baseTR=thRate;
+ window.thRate=function(){
+  const r=baseTR.apply(this,arguments);
+  tc().practice=(tc().practice||0)+1;save();
+  v26OnMissionEvent('practice');
+  return r;
+ };
+ thRate._v26m=1;
+}
+if(typeof renderExamQ==='function'&&!renderExamQ._v26m){
+ const baseREQ=renderExamQ;
+ window.renderExamQ=function(){
+  const prevEx=S.exams.length;
+  const r=baseREQ.apply(this,arguments);
+  if(S.exams.length>prevEx)v26OnMissionEvent('exam');
+  return r;
+ };
+ renderExamQ._v26m=1;
+}
+
+function reorganizeSidebar(){
+ const nav=document.querySelector('aside.side, nav');if(!nav||nav.dataset.v26clean)return;
+ nav.dataset.v26clean='1';
+ // 1. Переименовать «Обзор» в «🎯 Сегодня»
+ const homeNav=nav.querySelector('.nl[data-t="home"]');
+ if(homeNav)homeNav.innerHTML='<span class="dot"></span>🎯 Сегодня';
+ // 2. Скрыть дублирующие разделы из главного меню (остаются доступны через ⌘K и ссылки)
+ ['path','skills','sync'].forEach(t=>{
+  const el=nav.querySelector('.nl[data-t="'+t+'"]');
+  if(el)el.style.display='none';
+ });
+ // 3. Свернуть справочники + капстоуны в одну аккуратную группу «📚 Справочник»
+ const refIds=['frameworks','cases','books','glossary','drill'];
+ const refEls=refIds.map(t=>nav.querySelector('.nl[data-t="'+t+'"]')).filter(Boolean);
+ if(refEls.length){
+  // Убрать старый заголовок «Справочник» если он остался пустым
+  nav.querySelectorAll('.ng').forEach(g=>{
+   if(/Справочник|Библиотека/i.test(g.textContent))g.style.display='none';
+  });
+  const det=document.createElement('details');
+  det.className='v26-refgrp';
+  det.innerHTML='<summary>📚 Справочник и капстоуны ('+refEls.length+')</summary><div class="v26-reflist"></div>';
+  const list=det.querySelector('.v26-reflist');
+  refEls.forEach(el=>{
+   if(el.dataset.t==='drill')el.innerHTML='<span class="dot"></span>🏆 Капстоуны и кейсы 🤖';
+   list.appendChild(el);
+  });
+  nav.appendChild(det);
+ }
+}
+
 function initV26(){
  applyTheme();
  migrateNotesToDraft();
@@ -6880,16 +7457,20 @@ function initV26(){
   pv.innerHTML='<div class="hero"><div class="eyebrow">Портфолио · система</div><h2>Мой проект 🧭</h2><p>Собери сквозную стратегию на реальном бизнесе за 10 шагов. ИИ проверяет не только каждый шаг, но и противоречия между ними.</p></div><div id="pj-body"></div>';
   home.parentElement.appendChild(pv);
  }
- // Обновить show() на новые разделы
+ // Обновить show() на новые разделы и панель миссии
  if(typeof show==='function'&&!show._v26){
   const baseShow=show;
   window.show=function(id){
    baseShow.apply(this,arguments);
    if(id==='roleplay')renderRoleplay();
    if(id==='project')renderProject();
+   if(id==='home')cancelMissionTimer();
+   renderMissionBar();
   };
   show._v26=1;
  }
+ reorganizeSidebar();
+ if(typeof renderDash==='function')renderDash();
  if(location.hash==='#roleplay')show('roleplay');
  if(location.hash==='#project')show('project');
  if('serviceWorker' in navigator&&location.protocol.startsWith('http')){

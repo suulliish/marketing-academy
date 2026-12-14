@@ -3472,6 +3472,10 @@ function mergeState(a,b){
  m.midchk=Object.assign({},b.midchk||{},a.midchk||{});
  m.notesMig=Object.assign({},b.notesMig||{},a.notesMig||{});
  m.iqDone=Object.assign({},b.iqDone||{},a.iqDone||{});
+ m.examWrong=[...new Set([...(Array.isArray(a.examWrong)?a.examWrong:[]),...(Array.isArray(b.examWrong)?b.examWrong:[])])].slice(0,40);
+ const wpMap={};
+ [...(Array.isArray(b.weakPatterns)?b.weakPatterns:[]),...(Array.isArray(a.weakPatterns)?a.weakPatterns:[])].forEach(w=>{if(!w||!w.tag)return;const k=String(w.tag).toLowerCase().trim();wpMap[k]=!wpMap[k]?w:{tag:w.tag,n:Math.max(wpMap[k].n||1,w.n||1),ts:Math.max(wpMap[k].ts||0,w.ts||0)};});
+ m.weakPatterns=Object.values(wpMap).sort((x,y)=>(y.ts||0)-(x.ts||0)).slice(0,12);
  m.theme=a.theme||b.theme||'auto';
  m.casesDone=Object.assign({},b.casesDone||{});for(const k in (a.casesDone||{}))m.casesDone[k]=Math.max(a.casesDone[k]||0,m.casesDone[k]||0);
  m.last=a.last||b.last;
@@ -6094,6 +6098,7 @@ const DIAG_CARDS=[
   }
   return {lids,text:SC_TEXT};
  }
+ function escRe(s){return String(s).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}
  function cardInScope(c){
   if(cardScope()==='all')return true;
   if(c.src==='Урок')return true;
@@ -6104,7 +6109,7 @@ const DIAG_CARDS=[
   const base=raw.split(/[—–(]/)[0].trim().toLowerCase();
   const paren=(raw.match(/\(([^)]{3,40})\)/)||[])[1];
   const terms=[base,paren?paren.trim().toLowerCase():''].filter(t=>t&&t.length>=3);
-  return terms.some(t=>text.includes(t));
+  return terms.some(t=>new RegExp('(?:^|[^a-zа-яё0-9])'+escRe(t)+'(?=$|[^a-zа-яё0-9])','i').test(text));
  }
  window.setCardScope=function(mode){
   S.cardScope=mode==='all'?'all':'done';
@@ -6697,7 +6702,7 @@ function checkGenAns(){
  const v=parseNum(inp.value);
  if(isNaN(v)){box.innerHTML='<div class="whybox">Введи число.</div>';return;}
  const ok=Math.abs(v-GEN_CUR.ans)<=(GEN_CUR.tol||Math.abs(GEN_CUR.ans)*0.02);
- if(ok){addXP(4);markActivity();save();}
+ if(ok){addXP(4);tc().practice=(tc().practice||0)+1;markActivity();save();if(typeof v26OnMissionEvent==='function')v26OnMissionEvent('practice');}
  box.innerHTML=ok?'<div class="co tip" style="margin-top:10px"><span class="ct">✓ Верно (+4 XP): '+GEN_CUR.ans+' '+GEN_CUR.unit+'</span>'+esc(GEN_CUR.sol)+'</div>':
   '<div class="co err" style="margin-top:10px"><span class="ct">Неточно — ответ: '+GEN_CUR.ans+' '+GEN_CUR.unit+'</span>'+esc(GEN_CUR.sol)+'</div>';
 }
@@ -6781,7 +6786,26 @@ if(typeof renderLab==='function'){
    [['tasks','Задачи уроков ('+calcBank().length+')'],['gen','🎲 Генератор (12 формул)'],['sprint','⚡ Спринт 90 сек']].map(t=>'<button type="button" class="v26-tab'+(LAB_TAB===t[0]?' on':'')+'" data-lt="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>';
   if(LAB_TAB==='tasks'){
    baseRenderLab();
-   host.insertAdjacentHTML('afterbegin',tabs);
+   const doneSet=new Set(S.done.filter(isLesson));
+   const curNxt=typeof nextLesson==='function'?nextLesson():null;
+   if(!doneSet.size&&curNxt)doneSet.add(curNxt.id);
+   const labScope=S.labScope==='all'?'all':'done';
+   const cards=[...host.querySelectorAll('.calc-box')];
+   let matchedCnt=0;
+   cards.forEach(el=>{
+    const cid=(el.id||'').replace(/^calc-/,'');
+    const item=calcBank().find(x=>x.id===cid);
+    const inDone=!item||!item.lesson||doneSet.has(item.lesson);
+    if(inDone)matchedCnt++;
+    if(labScope==='done'&&!inDone)el.style.display='none';
+   });
+   const scopeBar='<div class="difseg" style="margin:0 0 12px">'+
+    '<button type="button" class="difbtn'+(labScope==='done'?' on':'')+'" onclick="S.labScope=\'done\';save();renderLab()">🎯 По пройденным ('+matchedCnt+')</button>'+
+    '<button type="button" class="difbtn'+(labScope==='all'?' on':'')+'" onclick="S.labScope=\'all\';save();renderLab()">📚 Все ('+calcBank().length+')</button></div>';
+   host.insertAdjacentHTML('afterbegin',tabs+scopeBar);
+   if(labScope==='done'&&matchedCnt===0){
+    host.insertAdjacentHTML('beforeend','<div class="co" style="margin-top:10px">В пройденных уроках пока нет расчётных задач — переключись на «📚 Все» или открой вкладку «🎲 Генератор».</div>');
+   }
    host.querySelectorAll('.v26-tab').forEach(b=>b.onclick=()=>{LAB_TAB=b.dataset.lt;renderLab();});
    return;
   }
@@ -6934,7 +6958,9 @@ function sendRoleplayTurn(r,finish){
    RP_DONE=j;
    const sc=Math.max(0,Math.min(100,+j.score||0));
    const cur=rpSt(r.id);cur.tries++;cur.best=Math.max(cur.best||0,sc);cur.ts=Date.now();
+   tc().practice=(tc().practice||0)+1;
    addXP(15+Math.round(sc/5));markActivity();save();
+   if(typeof v26OnMissionEvent==='function')v26OnMissionEvent('practice');
   }
   renderRoleplay();
  }).catch(e=>{
@@ -7269,10 +7295,78 @@ if(typeof examAns==='function'&&!examAns._v26c){
  };
  examAns._v26c=1;
 }
-// Анти-зубрёжка в обычном экзамене: если вопрос ранее был провален, генерируем свежий изоморф
+// Фикс nextLesson: textContent работает даже когда уроки свёрнуты в <details> (innerText возвращал "")
+window.nextLesson=function(fromId){
+ const cleanTitle=el=>{
+  if(!el)return '';
+  const cl=el.cloneNode(true);
+  cl.querySelectorAll('.n,.dot,.badge').forEach(x=>x.remove());
+  return (cl.textContent||'').trim();
+ };
+ if(!fromId&&S.last&&!S.done.includes(S.last)&&isLesson(S.last)){
+  const t=document.querySelector('.nl[data-t="'+S.last+'"]');
+  return {id:S.last,title:t?cleanTitle(t):S.last};
+ }
+ const list=[...document.querySelectorAll('.nl[data-lesson="1"]')];
+ const idx=fromId?list.findIndex(n=>n.dataset.t===fromId):-1;
+ const ordered=idx>=0?[...list.slice(idx+1),...list.slice(0,idx)]:list;
+ const nxt=ordered.find(n=>!S.done.includes(n.dataset.t));
+ return nxt?{id:nxt.dataset.t,title:cleanTitle(nxt)}:null;
+};
+
+// Фильтр «Только пройденные уроки» в Тренажёре мышления (#think)
+if(typeof renderThink==='function'&&!renderThink._v26sc){
+ const baseRTk=renderThink;
+ window.renderThink=function(){
+  const r=baseRTk.apply(this,arguments);
+  if(THI)return r;
+  const host=document.getElementById('think-body');if(!host)return r;
+  const doneLs=S.done.filter(isLesson);
+  const curNxt=nextLesson();
+  const lids=doneLs.length?doneLs:(curNxt?[curNxt.id]:['f1']);
+  const tl=v26ThinkLinks();
+  const allowedIds=new Set();
+  lids.forEach(lid=>(tl[lid]||[]).forEach(tid=>allowedIds.add(tid)));
+  const thScope=S.thinkScope==='all'?'all':'done';
+  const cards=[...host.querySelectorAll('.ccases .ccase')];
+  let matched=0;
+  cards.forEach(el=>{
+   const m=(el.getAttribute('onclick')||'').match(/THI='([^']+)'/);
+   const tid=m?m[1]:'';
+   const inDone=allowedIds.has(tid)||Boolean((S.think||{})[tid]&&S.think[tid].done);
+   if(inDone)matched++;
+   if(thScope==='done'&&!inDone)el.style.display='none';
+  });
+  const bar='<div class="difseg" style="margin:12px 0 6px">'+
+   '<button type="button" class="difbtn'+(thScope==='done'?' on':'')+'" onclick="S.thinkScope=\'done\';save();renderThink()">🎯 По пройденным урокам ('+matched+')</button>'+
+   '<button type="button" class="difbtn'+(thScope==='all'?' on':'')+'" onclick="S.thinkScope=\'all\';save();renderThink()">📚 Все ('+thinkBank().length+')</button></div>';
+  const cc=host.querySelector('.ccases');
+  if(cc){
+   cc.insertAdjacentHTML('beforebegin',bar);
+   if(thScope==='done'&&matched===0){
+    cc.insertAdjacentHTML('afterend','<div class="co" style="margin-top:10px">Для пройденных уроков пока нет привязанных задач «Хода мысли» — переключись на «📚 Все».</div>');
+   }
+  }
+  return r;
+ };
+ renderThink._v26sc=1;
+}
+
+// Анти-зубрёжка + честный мини-экзамен по пройденному (не сливаем весь курс при 1-2 уроках)
 if(typeof startExam==='function'&&!startExam._v26v){
  const baseStartExam=startExam;
- window.startExam=function(){
+ window.startExam=function(weak){
+  if(examMode()==='done'){
+   const dset=new Set(S.done);
+   const dp=buildPool().filter(q=>(!EDIFF||q.diff===EDIFF)&&((q.lids&&q.lids.some(l=>dset.has(l)))||(q.lid&&dset.has(q.lid))));
+   if(dp.length>=4&&dp.length<12){
+    const sh=[...dp];
+    for(let i=sh.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[sh[i],sh[j]]=[sh[j],sh[i]];}
+    EQ=sh;EI=0;ESC=0;renderExamQ();
+    toast('Мини-экзамен по пройденным урокам: '+EQ.length+' вопросов');
+    return;
+   }
+  }
   const r=baseStartExam.apply(this,arguments);
   const url=graderURL();
   const wrongSet=new Set(Array.isArray(S.examWrong)?S.examWrong:[]);
@@ -7331,20 +7425,33 @@ function buildDailyMission(){
   done:lesDone,
   eta:'15 мин'
  });
- // Шаг 3: Живая практика дня (расчёт / ход мысли / ситуация / ролевая)
+ // Шаг 3: Живая практика дня — на старте (<3 уроков) даём Ситуацию с ИИ по текущему уроку, а не чужие формулы!
+ const doneCntLs=S.done.filter(isLesson).length;
  const prDone=(t.practice||0)>=1;
- const prTarget=(S.done.length%2===0)?'lab':'think';
- steps.push({
-  key:'practice',
-  title:prDone?'Живая практика закрыта ✓':(prTarget==='lab'?'Практика: 1 расчёт или спринт':'Практика: 1 разбор «Ход мысли»'),
-  sub:prDone?'Засчитано: расчёт, кейс, ход мысли или диалог':'Любая 1 задача в Практикуме, Мышлении или Ситуации урока · ~5 мин',
-  act:prTarget,
-  done:prDone,
-  eta:'5 мин'
- });
- // Шаг 4: Экзамен (раз в 3 дня)
+ if(doneCntLs<3&&nxt){
+  steps.push({
+   key:'practice',
+   title:prDone?'Живая практика закрыта ✓':'Практика: ситуация с ИИ-коучем по уроку',
+   sub:prDone?'Засчитано: ситуация, расчёт или ход мысли':'Примени метод урока «'+nxt.title+'» на живом кейсе · ~5 мин',
+   act:nxt.id,
+   tab:'situ',
+   done:prDone,
+   eta:'5 мин'
+  });
+ }else{
+  const prTarget=(doneCntLs%2===0)?'lab':'think';
+  steps.push({
+   key:'practice',
+   title:prDone?'Живая практика закрыта ✓':(prTarget==='lab'?'Практика: 1 расчёт по пройденному':'Практика: 1 разбор «Ход мысли»'),
+   sub:prDone?'Засчитано: расчёт, кейс, ход мысли или диалог':'Любая 1 задача в Практикуме, Мышлении или Ситуации урока · ~5 мин',
+   act:prTarget,
+   done:prDone,
+   eta:'5 мин'
+  });
+ }
+ // Шаг 4: Экзамен (раз в 3 дня, НО только после минимум 3 пройденных уроков!)
  const lastExam=S.exams.length?S.exams[S.exams.length-1].date:null;
- const needExam=!lastExam||(new Date(today())-new Date(lastExam))/DAY>=3;
+ const needExam=doneCntLs>=3&&(!lastExam||(new Date(today())-new Date(lastExam))/DAY>=3);
  if(needExam||t.exam>=1){
   steps.push({
    key:'exam',
@@ -7366,6 +7473,13 @@ window.startMissionStep=function(idx){
  cancelMissionTimer();
  if(st.act==='think')THI=null;
  show(st.act);
+ if(st.tab){
+  setTimeout(()=>{
+   if(typeof v26OpenPracticeTab==='function')v26OpenPracticeTab(st.act,st.tab);
+   const hub=document.getElementById('v26-phub-'+st.act);
+   if(hub)hub.scrollIntoView({behavior:'smooth',block:'start'});
+  },60);
+ }
  renderMissionBar();
 };
 window.startNextMission=function(){

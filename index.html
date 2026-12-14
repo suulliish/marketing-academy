@@ -856,6 +856,42 @@ html[data-theme="light"] .nbx mark[data-c="o"]{background:#ffc98f}
  .v26-mbar{left:10px;right:10px;transform:none;bottom:68px;max-width:none;padding:9px 11px}
 }
 
+/* ===== v26.5: Скрытие сайдбара, аккордеон уроков и чистый экран «Сегодня» ===== */
+body.v26-side-off .app{grid-template-columns:1fr}
+body.v26-side-off .side{display:none}
+body.v26-side-off .main{margin:0 auto}
+.v26-menu-fab{position:fixed;top:14px;left:14px;z-index:910;padding:7px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.1)}
+.v26-menu-fab:hover{border-color:var(--accent);color:var(--accent)}
+.v26-hide-side{padding:6px 9px !important;min-width:30px;font-weight:800}
+
+.v26-coursegrp{margin:12px 4px 6px;border-top:1px solid var(--line);padding-top:10px}
+.v26-coursegrp>summary{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12.5px;font-weight:700;color:var(--ink);padding:7px 8px;border-radius:8px;list-style:none}
+.v26-coursegrp>summary::-webkit-details-marker{display:none}
+.v26-coursegrp>summary:hover{background:var(--bg)}
+.v26-courselist{padding:4px 0 4px 4px}
+.v26-partgrp{margin:2px 0}
+.v26-partgrp>summary{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;font-weight:600;color:var(--muted);padding:6px 8px;border-radius:8px;list-style:none}
+.v26-partgrp>summary::-webkit-details-marker{display:none}
+.v26-partgrp>summary:hover{color:var(--ink);background:var(--bg)}
+.v26-partcnt{font-size:11px;font-weight:700;color:var(--muted);background:var(--bg);border:1px solid var(--line);padding:1px 6px;border-radius:999px;flex-shrink:0}
+.v26-partlist{padding-left:4px;margin:2px 0 6px}
+
+.v26-home-hero{margin-bottom:14px !important;padding-bottom:6px !important}
+.v26-home-hero p{display:none}
+.v26-stats-card{margin:0 0 18px;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.v26-stats-h{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:10px}
+.v26-stats-card .kpis{margin:0 0 12px}
+.v26-stats-card .lvl{margin:0}
+.v26-diag-more{margin:10px 0 18px;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:6px 14px}
+.v26-diag-more>summary{cursor:pointer;font-size:13.5px;font-weight:700;color:var(--muted);padding:8px 2px;list-style:none}
+.v26-diag-more>summary::-webkit-details-marker{display:none}
+.v26-diag-more>summary:hover{color:var(--ink)}
+.v26-diag-body{padding:8px 0 10px;border-top:1px solid var(--line)}
+
+@media(max-width:900px){
+ .v26-menu-fab,.v26-hide-side{display:none !important}
+}
+
 </style></head><body><div class="app">
 <aside class="side"><div class="brand">Marketing <span>Systems</span> Academy</div>
 <div class="sub">Путь к senior-маркетологу · теория + система + мастерство</div>
@@ -7080,23 +7116,31 @@ window.thAI=function(id,btn,forceFinal){
  .finally(()=>{if(btn)btn.disabled=false;});
 };
 
-// Разбор ошибки в тестах («🤖 Почему мой вариант не сработал?»)
+// Разбор ошибки в тестах («🤖 Почему мой вариант не сработал?») + клиентский кэш
 const MCQ_CTX={};
+function mcqCacheGet(k){try{const c=JSON.parse(localStorage.getItem('acad_mcq_cache_v1')||'{}');return c[k]||null;}catch(e){return null;}}
+function mcqCacheSet(k,v){try{const c=JSON.parse(localStorage.getItem('acad_mcq_cache_v1')||'{}');const ks=Object.keys(c);if(ks.length>40)delete c[ks[0]];c[k]=v;localStorage.setItem('acad_mcq_cache_v1',JSON.stringify(c));}catch(e){}}
+function renderMcqCoachEl(j){
+ const el=document.createElement('div');el.className='v26-mcoach';
+ el.innerHTML='<div><b>🪤 Почему твой вариант сломался:</b> '+esc(j.trap||'')+'</div>'+
+  '<div style="margin-top:6px"><b>🧭 Правило на будущее:</b> '+esc(j.mental_shift||'')+'</div>'+
+  (j.check_q?'<div class="v26-mc-q"><b>⚡ Проверь себя:</b> '+esc(j.check_q)+'<details style="margin-top:4px"><summary style="cursor:pointer;color:var(--accent)">Показать ответ</summary><div>'+esc(j.check_a||'')+'</div></details></div>':'');
+ return el;
+}
 window.v26ExplainWrongMCQ=function(key,btn){
  const ctx=MCQ_CTX[key];if(!ctx||!graderURL())return;
- const host=btn.parentElement;
+ const ck=(ctx.q||'').slice(0,80)+'|'+(ctx.picked||'').slice(0,50);
+ const cached=mcqCacheGet(ck);
+ if(cached){btn.replaceWith(renderMcqCoachEl(cached));return;}
  btn.disabled=true;btn.textContent='🧭 Коуч разбирает ловушку…';
  fetch(graderURL()+'/grade?k='+CLOUD_KEY,{method:'POST',headers:{'content-type':'application/json'},
   body:JSON.stringify({kind:'mcq_coach',lesson:ctx.lesson||'',question:ctx.q,picked:ctx.picked,correct:ctx.correct,why:ctx.why||''})})
  .then(r=>r.json()).then(j=>{
   if(j.error)throw new Error(j.error);
   if(j.pattern_tag)recordWeakPattern(j.pattern_tag);
-  const el=document.createElement('div');el.className='v26-mcoach';
-  el.innerHTML='<div><b>🪤 Почему твой вариант сломался:</b> '+esc(j.trap||'')+'</div>'+
-   '<div style="margin-top:6px"><b>🧭 Правило на будущее:</b> '+esc(j.mental_shift||'')+'</div>'+
-   (j.check_q?'<div class="v26-mc-q"><b>⚡ Проверь себя:</b> '+esc(j.check_q)+'<details style="margin-top:4px"><summary style="cursor:pointer;color:var(--accent)">Показать ответ</summary><div>'+esc(j.check_a||'')+'</div></details></div>':'');
-  btn.replaceWith(el);
- }).catch(e=>{btn.disabled=false;btn.textContent='🤖 Разобрать мою ошибку с коучем';toast('ИИ не ответил: '+e.message);});
+  mcqCacheSet(ck,j);
+  btn.replaceWith(renderMcqCoachEl(j));
+ }).catch(e=>{btn.disabled=false;btn.textContent='🤖 Почему мой вариант не сработал?';toast('ИИ не ответил: '+e.message);});
 };
 if(typeof confMQ==='function'&&!confMQ._v26c){
  const baseConfMQ=confMQ;
@@ -7122,6 +7166,12 @@ if(typeof examAns==='function'&&!examAns._v26c){
   const q=typeof EQ!=='undefined'&&EQ[EI]?EQ[EI]:null;
   const picked=el?el.textContent.trim():'';
   const r=baseExamAns.apply(this,arguments);
+  if(q&&q.q){
+   const sig=(q._origQ||q.q).slice(0,100);
+   S.examWrong=Array.isArray(S.examWrong)?S.examWrong:[];
+   if(!ok){if(!S.examWrong.includes(sig))S.examWrong=[sig,...S.examWrong].slice(0,40);save();}
+   else if(S.examWrong.includes(sig)){S.examWrong=S.examWrong.filter(x=>x!==sig);save();}
+  }
   if(!ok&&q&&graderURL()){
    const w=document.getElementById('ex-why');
    const corr=(q.opts||[]).find(o=>o.correct);
@@ -7134,6 +7184,35 @@ if(typeof examAns==='function'&&!examAns._v26c){
   return r;
  };
  examAns._v26c=1;
+}
+// Анти-зубрёжка в обычном экзамене: если вопрос ранее был провален, генерируем свежий изоморф
+if(typeof startExam==='function'&&!startExam._v26v){
+ const baseStartExam=startExam;
+ window.startExam=function(){
+  const r=baseStartExam.apply(this,arguments);
+  const url=graderURL();
+  const wrongSet=new Set(Array.isArray(S.examWrong)?S.examWrong:[]);
+  if(url&&wrongSet.size&&Array.isArray(EQ)){
+   const curEQ=EQ;
+   curEQ.forEach((q,qi)=>{
+    if(qi===0||!wrongSet.has((q.q||'').slice(0,100)))return;
+    const ci=(q.opts||[]).findIndex(o=>o.correct);
+    if(ci<0)return;
+    fetch(url+'/grade?k='+CLOUD_KEY,{method:'POST',headers:{'content-type':'application/json'},
+     body:JSON.stringify({kind:'variant',lesson:q.t||'',orig:{q:q.q,o:q.opts.map(x=>x.text),c:ci,why:q.why||''}})})
+    .then(res=>res.json()).then(v=>{
+     if(EQ!==curEQ||qi<=EI)return;
+     if(v&&v.q&&Array.isArray(v.o)&&v.o.length===4&&typeof v.c==='number'&&v.c>=0&&v.c<4){
+      q._origQ=q.q;q.q='🔄 '+v.q;
+      q.opts=v.o.map((text,i)=>({text,correct:i===v.c}));
+      q.why=v.why||q.why;q.variant=true;
+     }
+    }).catch(()=>{});
+   });
+  }
+  return r;
+ };
+ startExam._v26v=1;
 }
 
 /* ---------- 12. Единое окно дня («Миссия дня») + автовозврат + чистка меню ---------- */
@@ -7322,22 +7401,64 @@ function renderMissionHubHTML(){
  '</div>';
 }
 
-// Подключаем единое окно дня прямо в renderDash() и отслеживаем завершение шагов
+// Подключаем чистый экран «Сегодня» (Миссия дня + компактная статистика; остальное — под спойлером)
 if(typeof renderDash==='function'&&!renderDash._v26m){
  const baseDash=renderDash;
  window.renderDash=function(){
   const r=baseDash.apply(this,arguments);
   const host=document.getElementById('dash');if(!host)return r;
-  // Заменяем старый простой список «План на сегодня» на полноценное «Единое окно дня»
+  // Убираем лишний длинный hero-текст на #home, чтобы Миссия дня была сразу на первом экране
+  const homeHero=document.querySelector('#home > .hero');
+  if(homeHero)homeHero.classList.add('v26-home-hero');
+
+  // Забираем нужные элементы из базового дашборда
+  const lvl=host.querySelector('.lvl');
+  const kpis=host.querySelector('.kpis');
   const oldTp=host.querySelector('.tplan');
   if(oldTp){
    const prevSec=oldTp.previousElementSibling;
    if(prevSec&&prevSec.classList.contains('sec-t')&&/План на сегодня/.test(prevSec.textContent))prevSec.remove();
    oldTp.remove();
   }
-  const existing=host.querySelector('.v26-mission');
-  if(existing)existing.remove();
-  host.insertAdjacentHTML('afterbegin',renderMissionHubHTML());
+  // Убираем дублирующий заголовок «Твой прогресс» и дублирующие кнопки .dactions
+  host.querySelectorAll('.sec-t').forEach(el=>{if(/Твой прогресс/.test(el.textContent))el.remove();});
+  const dact=host.querySelector('.dactions');if(dact)dact.remove();
+
+  // Собираем всё второстепенное в одну свёрнутую диагностику
+  const diag=document.createElement('details');
+  diag.className='v26-diag-more';
+  diag.innerHTML='<summary>🧰 Диагностика, прогресс по частям и настройки</summary><div class="v26-diag-body"></div>';
+  const diagBody=diag.querySelector('.v26-diag-body');
+  [...host.children].forEach(ch=>{
+   if(ch===lvl||ch===kpis)return;
+   diagBody.appendChild(ch);
+  });
+
+  // Компактная карточка статистики (уровень + 4 KPI + прогресс текущей части)
+  const stats=document.createElement('div');
+  stats.className='v26-stats-card';
+  stats.innerHTML='<div class="v26-stats-h">📊 Статистика</div>';
+  if(kpis)stats.appendChild(kpis);
+  if(lvl)stats.appendChild(lvl);
+  // Прогресс только текущей активной части
+  const nxt=nextLesson();
+  if(nxt){
+   const nEl=document.querySelector('.nl[data-t="'+nxt.id+'"]');
+   const pCode=nEl?nEl.dataset.part:null;
+   const pObj=typeof PARTS!=='undefined'?PARTS.find(x=>x.p===pCode):null;
+   if(pObj){
+    const ls=[...document.querySelectorAll('.nl[data-lesson="1"]')].filter(n=>n.dataset.part===pCode);
+    const dn=ls.filter(n=>S.done.includes(n.dataset.t)).length;
+    const pct=ls.length?Math.round(dn/ls.length*100):0;
+    stats.insertAdjacentHTML('beforeend','<div class="dbar" style="margin-top:10px"><div class="dbar-t"><span>Текущая часть: '+esc(pObj.t)+'</span><span>'+dn+' / '+ls.length+'</span></div><div class="prog"><div class="progb" style="width:'+pct+'%"></div></div></div>');
+   }
+  }
+
+  host.innerHTML='';
+  host.insertAdjacentHTML('beforeend',renderMissionHubHTML());
+  host.appendChild(stats);
+  host.appendChild(diag);
+  updateCourseNavCounts();
   return r;
  };
  renderDash._v26m=1;
@@ -7388,10 +7509,39 @@ if(typeof renderExamQ==='function'&&!renderExamQ._v26m){
  renderExamQ._v26m=1;
 }
 
+function applySideState(){
+ const off=Boolean(S.sideCollapsed);
+ document.body.classList.toggle('v26-side-off',off);
+ let fab=document.getElementById('v26-menu-fab');
+ if(off){
+  if(!fab){
+   fab=document.createElement('button');fab.id='v26-menu-fab';fab.type='button';fab.className='v26-menu-fab';
+   fab.innerHTML='☰ Меню';fab.onclick=()=>toggleSidebar(false);
+   document.body.appendChild(fab);
+  }
+ }else if(fab){fab.remove();}
+}
+window.toggleSidebar=function(force){
+ S.sideCollapsed=(typeof force==='boolean')?force:!S.sideCollapsed;
+ save();applySideState();
+};
+function updateCourseNavCounts(){
+ const all=[...document.querySelectorAll('.nl[data-lesson="1"]')];
+ const dn=all.filter(n=>S.done.includes(n.dataset.t)).length;
+ const cSum=document.getElementById('v26-course-cnt');
+ if(cSum)cSum.textContent=dn+'/'+all.length;
+ document.querySelectorAll('.v26-partgrp').forEach(det=>{
+  const ls=[...det.querySelectorAll('.nl[data-lesson="1"]')];
+  const pd=ls.filter(n=>S.done.includes(n.dataset.t)).length;
+  const cnt=det.querySelector('.v26-partcnt');
+  if(cnt)cnt.textContent=pd+'/'+ls.length;
+ });
+}
+
 function reorganizeSidebar(){
  const nav=document.querySelector('aside.side, nav');if(!nav||nav.dataset.v26clean)return;
  nav.dataset.v26clean='1';
- // 1. Переименовать «Обзор» в «🎯 Сегодня»
+ // 1. Переименовать «Обзор» в «🎯 Сегодня» + скрыть лишний заголовок «Начало»
  const homeNav=nav.querySelector('.nl[data-t="home"]');
  if(homeNav)homeNav.innerHTML='<span class="dot"></span>🎯 Сегодня';
  // 2. Скрыть дублирующие разделы из главного меню (остаются доступны через ⌘K и ссылки)
@@ -7399,11 +7549,38 @@ function reorganizeSidebar(){
   const el=nav.querySelector('.nl[data-t="'+t+'"]');
   if(el)el.style.display='none';
  });
- // 3. Свернуть справочники + капстоуны в одну аккуратную группу «📚 Справочник»
+ // 3. Спрятать все 68 уроков в свёрнутую группу «📖 Программа курса» с аккордеоном по частям
+ const lessonHeaders=[...nav.querySelectorAll('.ng')].filter(g=>{
+  const nx=g.nextElementSibling;
+  return nx&&nx.classList&&nx.classList.contains('nl')&&nx.dataset.lesson==='1';
+ });
+ if(lessonHeaders.length){
+  const courseDet=document.createElement('details');
+  courseDet.className='v26-coursegrp';
+  courseDet.innerHTML='<summary><span>📖 Программа курса</span><span class="v26-partcnt" id="v26-course-cnt">0/68</span></summary><div class="v26-courselist"></div>';
+  const cList=courseDet.querySelector('.v26-courselist');
+  lessonHeaders[0].before(courseDet);
+  lessonHeaders.forEach(h=>{
+   const pDet=document.createElement('details');
+   pDet.className='v26-partgrp';
+   const title=h.textContent.trim();
+   pDet.innerHTML='<summary><span>'+esc(title)+'</span><span class="v26-partcnt"></span></summary><div class="v26-partlist"></div>';
+   const pList=pDet.querySelector('.v26-partlist');
+   let cur=h.nextElementSibling;
+   while(cur&&cur.classList&&cur.classList.contains('nl')&&cur.dataset.lesson==='1'){
+    const nxt=cur.nextElementSibling;
+    pList.appendChild(cur);
+    cur=nxt;
+   }
+   h.remove();
+   cList.appendChild(pDet);
+  });
+  updateCourseNavCounts();
+ }
+ // 4. Свернуть справочники + капстоуны в одну аккуратную группу «📚 Справочник»
  const refIds=['frameworks','cases','books','glossary','drill'];
  const refEls=refIds.map(t=>nav.querySelector('.nl[data-t="'+t+'"]')).filter(Boolean);
  if(refEls.length){
-  // Убрать старый заголовок «Справочник» если он остался пустым
   nav.querySelectorAll('.ng').forEach(g=>{
    if(/Справочник|Библиотека/i.test(g.textContent))g.style.display='none';
   });
@@ -7417,6 +7594,15 @@ function reorganizeSidebar(){
   });
   nav.appendChild(det);
  }
+ // 5. Кнопка сворачивания самого сайдбара на десктопе
+ const acts=nav.querySelector('.v26-sideacts');
+ if(acts&&!acts.querySelector('.v26-hide-side')){
+  const hb=document.createElement('button');hb.type='button';hb.className='v26-tbtn v26-hide-side';
+  hb.title='Скрыть боковое меню (режим фокуса)';hb.textContent='⟨';
+  hb.onclick=()=>toggleSidebar(true);
+  acts.appendChild(hb);
+ }
+ applySideState();
 }
 
 function initV26(){

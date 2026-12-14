@@ -771,6 +771,30 @@ html[data-theme="light"] .nbx mark[data-c="o"]{background:#ffc98f}
 .v26-midwhy{margin-top:8px;font-size:13px;line-height:1.5;color:var(--muted)}
 .v26-nbadge{font-size:12px;font-weight:700;color:var(--muted);padding:4px 9px;border-radius:999px;background:var(--softbg)}
 
+/* единый хаб закрепления и практики в конце урока */
+.v26-phub{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh-soft);padding:18px 20px;margin:18px 0 20px}
+.v26-phub-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.v26-phub-h b{font-size:16.5px;color:var(--ink)}
+.v26-phub-prog{font-size:12.5px;font-weight:700;padding:4px 11px;border-radius:999px;background:var(--ripenbg);color:var(--accent)}
+.v26-phub-prog.all{background:var(--okbg);color:var(--ok)}
+.v26-ptabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.v26-ptab{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--muted);font:600 13px var(--font-ui);cursor:pointer;transition:.13s}
+.v26-ptab:hover{border-color:var(--accent);color:var(--ink)}
+.v26-ptab.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.v26-ptab.done{border-color:var(--okline);background:var(--okbg);color:var(--ok)}
+.v26-ptab.done.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.v26-ptab .v26-req{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:1px 6px;border-radius:999px;background:rgba(79,107,255,.14);color:var(--accent)}
+.v26-ptab.on .v26-req{background:rgba(255,255,255,.22);color:#fff}
+.v26-ptab.done .v26-req{display:none}
+.v26-ppanel[hidden]{display:none}
+.v26-ppanel > .quiz,
+.v26-ppanel > .mastery,
+.v26-ppanel > .v26-thlinks{margin:0;border:0;box-shadow:none;padding:2px 0;background:transparent}
+.v26-ppanel .mastery[id^="calc-"]{margin-top:10px}
+.v26-ppanel .mastery[id^="calc-"]:first-child{margin-top:0}
+.v26-pnext{display:flex;justify-content:flex-end;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+@media(max-width:640px){.v26-phub{padding:14px}.v26-ptab{font-size:12.5px;padding:6px 10px}}
+
 </style></head><body><div class="app">
 <aside class="side"><div class="brand">Marketing <span>Systems</span> Academy</div>
 <div class="sub">Путь к senior-маркетологу · теория + система + мастерство</div>
@@ -3196,6 +3220,7 @@ function load(){
  if(!s.speed||typeof s.speed!=='object')s.speed={best:0,runs:0};
  if(!s.midchk||typeof s.midchk!=='object')s.midchk={};
  if(!s.notesMig||typeof s.notesMig!=='object')s.notesMig={};
+ if(!s.iqDone||typeof s.iqDone!=='object')s.iqDone={};
  if(!s.theme)s.theme='auto';
  try{
   const tm=JSON.parse((document.getElementById('v26-topic-map')||{}).textContent||'{}');
@@ -3349,6 +3374,7 @@ function mergeState(a,b){
  m.speed={best:Math.max((a.speed||{}).best||0,(b.speed||{}).best||0),runs:Math.max((a.speed||{}).runs||0,(b.speed||{}).runs||0)};
  m.midchk=Object.assign({},b.midchk||{},a.midchk||{});
  m.notesMig=Object.assign({},b.notesMig||{},a.notesMig||{});
+ m.iqDone=Object.assign({},b.iqDone||{},a.iqDone||{});
  m.theme=a.theme||b.theme||'auto';
  m.casesDone=Object.assign({},b.casesDone||{});for(const k in (a.casesDone||{}))m.casesDone[k]=Math.max(a.casesDone[k]||0,m.casesDone[k]||0);
  m.last=a.last||b.last;
@@ -3419,6 +3445,7 @@ function quiz(el,c,i){
  o.forEach((x,k)=>{x.classList.remove('right','wrong');if(k===c)x.classList.add('right');});
  if(i!==c)el.classList.add('wrong');
  const f=el.parentElement.querySelector('.qfb');if(f)f.style.display='block';
+ if(i===c){const vw=el.closest('.view');if(vw&&isLesson(vw.id)){S.iqDone=S.iqDone||{};S.iqDone[vw.id]=1;save();if(typeof v26RefreshPracticeHub==='function')v26RefreshPracticeHub(vw.id);}}
  markActivity();
 }
 function tog(e){e.nextElementSibling.classList.toggle('open');}
@@ -6337,7 +6364,132 @@ window.v26Lesson=function(v){
   const foot=v.querySelector(':scope > .lesson-foot');
   if(foot)foot.prepend(box);else v.appendChild(box);
  }
+ buildPracticeHub(v,matched);
 };
+
+function practiceStepStatus(lid,key,matched){
+ if(key==='quiz')return {done:Boolean(S.iqDone&&S.iqDone[lid]),label:'Разминка'};
+ if(key==='mastery')return {done:S.done.includes(lid),label:'Сдача урока'};
+ if(key==='situ')return {done:Boolean(S.situ&&S.situ[lid]&&S.situ[lid].done),label:'Ситуация с ИИ'};
+ if(key==='calc'){
+  const ts=typeof calcFor==='function'?calcFor(lid):[];
+  const ok=ts.filter(t=>typeof calcSt==='function'&&calcSt(t.i).ok).length;
+  return {done:ts.length>0&&ok===ts.length,label:'Расчёты ('+ok+'/'+ts.length+')'};
+ }
+ if(key==='think'){
+  const ms=matched||[];
+  const ok=ms.filter(d=>S.think&&S.think[d.id]&&S.think[d.id].done).length;
+  return {done:ms.length>0&&ok===ms.length,label:'Ход мысли ('+ok+'/'+ms.length+')'};
+ }
+ return {done:false,label:key};
+}
+
+function buildPracticeHub(v,matched){
+ const foot=v.querySelector(':scope > .lesson-foot');
+ if(!foot||v.querySelector('.v26-phub'))return;
+ const lid=v.id;
+ const items=[];
+ // 1. Быстрая разминка (.quiz)
+ const qEl=v.querySelector(':scope > .quiz');
+ if(qEl){
+  const prev=qEl.previousElementSibling;
+  if(prev&&prev.classList.contains('ls-sec')&&/Проверь себя/.test(prev.textContent))prev.remove();
+  items.push({key:'quiz',el:qEl});
+ }
+ // 2. Сдача урока (Проверка мастерства)
+ const mstEl=foot.querySelector('#mst-'+lid);
+ if(mstEl)items.push({key:'mastery',el:mstEl,req:true});
+ // 3. Ситуационный тест с ИИ
+ const situEl=foot.querySelector('#situ-'+lid);
+ if(situEl)items.push({key:'situ',el:situEl});
+ // 4. Расчётные задачи урока
+ const calcWrap=[...foot.children].find(ch=>ch.querySelector&&ch.querySelector('[id^="calc-"]'));
+ if(calcWrap){
+  const h=calcWrap.querySelector(':scope > .sec-t');if(h)h.remove();
+  items.push({key:'calc',el:calcWrap});
+ }
+ // 5. Связанные задачи мышления
+ const thEl=foot.querySelector('.v26-thlinks');
+ if(thEl){
+  const h=thEl.querySelector('h4');if(h)h.remove();
+  items.push({key:'think',el:thEl});
+ }
+ if(!items.length)return;
+
+ const hub=document.createElement('section');
+ hub.className='v26-phub';hub.id='v26-phub-'+lid;
+ hub._matched=matched||[];
+ hub._keys=items.map(x=>x.key);
+ hub.innerHTML='<div class="v26-phub-h"><b>🧪 Практика и проверка урока</b><span class="v26-phub-prog" id="v26-phub-prog-'+lid+'"></span></div>'+
+  '<div class="v26-ptabs" role="tablist"></div><div class="v26-ppanels"></div>';
+ const tabsEl=hub.querySelector('.v26-ptabs'),panelsEl=hub.querySelector('.v26-ppanels');
+
+ items.forEach((it,idx)=>{
+  const btn=document.createElement('button');
+  btn.type='button';btn.className='v26-ptab';btn.dataset.pk=it.key;btn.setAttribute('role','tab');
+  btn.onclick=()=>v26OpenPracticeTab(lid,it.key);
+  tabsEl.appendChild(btn);
+
+  const panel=document.createElement('div');
+  panel.className='v26-ppanel';panel.dataset.pk=it.key;panel.hidden=true;
+  panel.appendChild(it.el);
+  if(idx<items.length-1){
+   const nx=items[idx+1];
+   const nxSt=practiceStepStatus(lid,nx.key,matched);
+   const nr=document.createElement('div');nr.className='v26-pnext';
+   const nb=document.createElement('button');nb.type='button';nb.className='bigbtn ghost';nb.style.cssText='padding:7px 14px;font-size:13px';
+   nb.textContent='Дальше: '+(idx+2)+'. '+nxSt.label.replace(/\s*\(.*\)$/,'')+' →';
+   nb.onclick=()=>v26OpenPracticeTab(lid,nx.key);
+   nr.appendChild(nb);panel.appendChild(nr);
+  }
+  panelsEl.appendChild(panel);
+ });
+
+ foot.prepend(hub);
+ v26RefreshPracticeHub(lid);
+ // Открываем первый ещё не закрытый шаг (или 1-й, если все закрыты)
+ const firstOpen=items.find(it=>!practiceStepStatus(lid,it.key,matched).done)||items[0];
+ v26OpenPracticeTab(lid,firstOpen.key);
+}
+
+window.v26OpenPracticeTab=function(lid,key){
+ const hub=document.getElementById('v26-phub-'+lid);if(!hub)return;
+ hub.querySelectorAll('.v26-ptab').forEach(b=>{
+  const on=b.dataset.pk===key;b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false');
+ });
+ hub.querySelectorAll('.v26-ppanel').forEach(p=>{p.hidden=p.dataset.pk!==key;});
+};
+
+window.v26RefreshPracticeHub=function(lid){
+ const hub=document.getElementById('v26-phub-'+lid);if(!hub)return;
+ const keys=hub._keys||[],matched=hub._matched||[];
+ let doneCnt=0;
+ keys.forEach((key,idx)=>{
+  const st=practiceStepStatus(lid,key,matched);
+  if(st.done)doneCnt++;
+  const btn=hub.querySelector('.v26-ptab[data-pk="'+key+'"]');
+  if(btn){
+   btn.classList.toggle('done',st.done);
+   btn.innerHTML=(st.done?'✓ ':'')+(idx+1)+'. '+esc(st.label)+(key==='mastery'?' <span class="v26-req">зачёт</span>':'');
+  }
+ });
+ const prog=document.getElementById('v26-phub-prog-'+lid);
+ if(prog){
+  prog.textContent=doneCnt===keys.length?'✓ Всё закреплено ('+doneCnt+'/'+keys.length+')':'Закрыто '+doneCnt+' из '+keys.length;
+  prog.classList.toggle('all',doneCnt===keys.length);
+ }
+};
+
+if(typeof save==='function'&&!save._v26ph){
+ const baseSave=save;
+ window.save=function(){
+  const r=baseSave.apply(this,arguments);
+  const act=document.querySelector('.view.active');
+  if(act&&document.getElementById('v26-phub-'+act.id))v26RefreshPracticeHub(act.id);
+  return r;
+ };
+ save._v26ph=1;
+}
 
 /* ---------- 6. #lab: Генератор новых цифр + Спринт 90 сек ---------- */
 let LAB_TAB='tasks',GEN_CUR=null,SP_ST=null;
@@ -6515,6 +6667,7 @@ window.openMistakeBook=function(){
   m.remove();
   if(!qs.length){toast('Не найдено вопросов для пересдачи');return;}
   show(qs[0].lid);
+  v26OpenPracticeTab(qs[0].lid,'mastery');
   MQ={id:qs[0].lid,qs,i:-1,right:0,res:[],wrongNow:[],answered:false,pend:null};
   nextMQ();
  };

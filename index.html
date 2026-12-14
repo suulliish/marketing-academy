@@ -916,6 +916,193 @@ body.v26-side-off .main{margin:0 auto}
 .v26-plan-in{margin-top:8px}
 .v26-chain-next{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 
+/* ===== v26.14: Единая дизайн-система по всему сайту (светлая + тёмная, десктоп + мобилка) ===== */
+:root{
+ --bg:#f6f7fb;
+ --card:#ffffff;
+ --ink:#111827;
+ --muted:#566073;
+ --faint:#7a8499;
+ --line:#e6e8f0;
+ --accent:#4661f6;
+ --r:18px;
+ --r-sm:14px;
+ --r-xs:10px;
+ --sh:0 1px 2px rgba(15,23,42,.04),0 10px 28px rgba(15,23,42,.06);
+ --sh-soft:0 1px 2px rgba(15,23,42,.03),0 3px 10px rgba(15,23,42,.04);
+}
+html[data-theme="dark"]{
+ --bg:#0e121a;
+ --card:#151b27;
+ --ink:#eef2f8;
+ --muted:#9aa6be;
+ --faint:#6e7b94;
+ --line:#242d3f;
+ --accent:#6b82ff;
+ --ok:#34d399; --okbg:#0f2920; --okline:#1c4a38;
+ --warn:#fbbf24; --warnbg:#29200e; --warnline:#4a3918;
+ --bad:#fb7185; --badbg:#2b1218; --badline:#4f1f2b;
+ --ripen:#7da2ff; --ripenbg:#15203b; --ripenline:#24355e;
+ --soft:#94a3b8; --softbg:#1b2232; --softline:#2a3448;
+ --sh:0 2px 6px rgba(0,0,0,.35),0 14px 32px rgba(0,0,0,.38);
+ --sh-soft:0 1px 3px rgba(0,0,0,.28),0 4px 12px rgba(0,0,0,.22);
+}
+
+/* Сетка и сайдбар: аккуратнее, компактнее, чище */
+.app{grid-template-columns:272px 1fr}
+.side{background:var(--card) !important;border-right:1px solid var(--line) !important;padding:18px 12px !important}
+.brand{font-size:16px;letter-spacing:-.02em;margin:2px 8px 3px}
+.sub{font-size:11.5px;margin:0 8px 12px;line-height:1.4}
+.progt{font-size:11.5px;margin:5px 8px 10px}
+.v26-sideacts{display:flex;gap:6px;margin:6px 4px 12px;align-items:center}
+.v26-cbtn{display:inline-flex;align-items:center;justify-content:center;background:var(--bg);color:var(--muted);border:1px solid var(--line);border-radius:9px;padding:6px 9px;font-size:13px;font-weight:800;cursor:pointer;transition:.14s;min-width:32px}
+.v26-cbtn:hover{border-color:var(--accent);color:var(--accent);background:var(--card)}
+.v26-nico{display:inline-flex;align-items:center;justify-content:center;width:20px;font-size:14.5px;flex:none}
+.nl{padding:8px 10px;border-radius:10px;font-size:13.5px;font-weight:500;gap:8px;margin:1px 2px;transition:background .13s,color .13s}
+.nl:hover{background:var(--softbg);color:var(--ink)}
+.nl.active{background:color-mix(in srgb,var(--accent) 13%,transparent) !important;color:var(--accent) !important;font-weight:700;box-shadow:inset 3px 0 0 var(--accent)}
+.nl.active .n{color:var(--accent) !important}
+.nl.active .badge{background:var(--accent);color:#fff}
+.v26-coursegrp,.v26-refgrp{margin:10px 2px 4px;border-top:1px solid var(--line);padding-top:8px}
+.v26-coursegrp>summary,.v26-refgrp>summary{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:13px;font-weight:700;text-transform:none;letter-spacing:0;color:var(--ink);padding:7px 9px;border-radius:10px}
+.v26-coursegrp>summary:hover,.v26-refgrp>summary:hover{background:var(--softbg)}
+
+/* Главная область контента */
+.main{max-width:940px;padding:28px 44px 110px}
+
+/* Спокойный современный Hero вместо кричащего салатового градиента 2021 года */
+.hero{
+ background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 7%,var(--card)) 0%,var(--card) 58%,color-mix(in srgb,var(--ok) 6%,var(--card)) 100%) !important;
+ border:1px solid color-mix(in srgb,var(--accent) 18%,var(--line)) !important;
+ color:var(--ink) !important;
+ border-radius:18px !important;
+ box-shadow:var(--sh-soft) !important;
+ padding:22px 26px !important;
+ margin-bottom:20px !important;
+}
+.hero .eyebrow{color:var(--accent) !important;font-weight:800;font-size:11px;letter-spacing:.1em}
+.hero h1,.hero h2{color:var(--ink) !important;letter-spacing:-.025em;margin:6px 0 8px}
+.hero p{color:var(--muted) !important;font-size:14.5px;line-height:1.58}
+.hero .ls-meta{margin-top:12px;gap:8px}
+.hero .ls-meta button,.hero .v26-brief-btn{
+ background:var(--card) !important;color:var(--ink) !important;border:1px solid var(--line) !important;
+ border-radius:999px !important;padding:5px 12px !important;font-size:12.5px !important;font-weight:600 !important;
+ transition:border-color .14s,color .14s !important;
+}
+.hero .ls-meta button:hover,.hero .v26-brief-btn:hover{border-color:var(--accent) !important;color:var(--accent) !important}
+.hero .v26-brief-btn.on{background:var(--accent) !important;border-color:var(--accent) !important;color:#fff !important}
+
+/* На экране «Сегодня» убираем рекламную витрину с 7 плашками — сразу рабочее окно дня! */
+#home > .hero.v26-home-hero{display:none !important}
+
+/* Единая система кнопок */
+.bigbtn{
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;
+ background:var(--accent);color:#fff;border:1px solid transparent;border-radius:10px;
+ padding:10px 18px;font:600 14px/1.2 var(--font-ui);cursor:pointer;
+ box-shadow:0 2px 8px color-mix(in srgb,var(--accent) 28%,transparent);
+ transition:transform .12s ease,filter .14s ease,background .14s ease,border-color .14s ease;
+}
+.bigbtn:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.bigbtn:active{transform:translateY(0)}
+.bigbtn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.bigbtn.ghost{
+ background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:none;
+}
+.bigbtn.ghost:hover{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 4%,var(--card));filter:none}
+
+/* Поля ввода и текстовые области */
+.mrec,.caseinp,.syncinp,.notebox textarea,.search{
+ background:var(--card) !important;color:var(--ink) !important;
+ border:1.5px solid var(--line) !important;border-radius:12px !important;
+ transition:border-color .15s,box-shadow .15s;
+}
+.mrec:focus,.caseinp:focus,.syncinp:focus,.notebox textarea:focus,.search:focus{
+ outline:none !important;border-color:var(--accent) !important;
+ box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent) !important;
+}
+
+/* Поверхности карточек в уроках, тестах, карточках и справочниках */
+.card,.plain,.quiz,.mastery,.v5-gist,.tcard,.ccase,.ccase-full,.fcard,.gli,.bk,.synccard,.exhist,.tstats{
+ background:var(--card) !important;
+ border:1px solid var(--line) !important;
+ box-shadow:var(--sh-soft) !important;
+ border-radius:16px !important;
+}
+.plain,.card{padding:20px 24px !important;line-height:1.68}
+.v5-gist{padding:20px 24px !important;margin-bottom:18px !important}
+.ls-part{border-top:1px solid var(--line) !important;padding-top:22px !important;margin-top:34px !important}
+.ls-part-n{background:var(--accent) !important;color:#fff !important;border-radius:10px !important}
+
+/* Варианты ответов */
+.opt{
+ background:var(--bg);border:1.5px solid var(--line);border-radius:11px;
+ padding:11px 15px;margin:8px 0;font-size:14.5px;line-height:1.45;
+ transition:border-color .14s,background .14s,transform .1s;
+}
+.opt:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 4%,var(--card))}
+
+/* Сегментные переключатели (фильтры «По пройденным» / «Все» / сложность) */
+.difseg{display:inline-flex;gap:4px;flex-wrap:wrap;padding:4px;border-radius:12px;background:var(--softbg);border:1px solid var(--line)}
+.difbtn{background:transparent;border:none;border-radius:8px;padding:7px 13px;font:600 13px var(--font-ui);color:var(--muted);cursor:pointer;transition:.14s}
+.difbtn:hover{color:var(--ink)}
+.difbtn.on{background:var(--card);color:var(--accent);box-shadow:0 1px 4px rgba(15,23,42,.08)}
+
+/* Тренажёр карточек — сцена */
+.tcard{padding:40px 32px !important;min-height:230px;position:relative;overflow:hidden}
+.tcard::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--ok))}
+.tfront{font-size:24px !important;letter-spacing:-.02em}
+.tg{border-radius:12px !important;padding:12px 14px !important;font-size:14.5px !important}
+
+/* Правый план урока (TOC) */
+.toc{border-left:1px solid var(--line) !important}
+html[data-theme="dark"] .toc a{color:var(--muted)}
+html[data-theme="dark"] .toc a.on,html[data-theme="dark"] .toc a:hover{color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent)}
+html[data-theme="dark"] .analogy{background:var(--ripenbg);border-color:var(--ripenline);color:var(--ink)}
+html[data-theme="dark"] .chk{background:var(--softbg)}
+html[data-theme="dark"] .mchip{background:var(--softbg);border-color:var(--line);color:var(--muted)}
+html[data-theme="dark"] .v26-menu-fab{background:var(--card);border-color:var(--line);color:var(--ink)}
+
+/* Единое окно «Сегодня» — аккуратнее и плотнее, чтобы статистика была видна сразу */
+.v26-mission{
+ padding:22px 24px !important;
+ border-radius:18px !important;
+ border:1px solid color-mix(in srgb,var(--accent) 28%,var(--line)) !important;
+ background:var(--card) !important;
+ box-shadow:var(--sh) !important;
+}
+.v26-ms-title{font-size:22px !important;letter-spacing:-.025em}
+.v26-ms-step{padding:12px 15px !important;border-radius:13px !important}
+.v26-stats-card{padding:18px 20px !important;border-radius:16px !important;box-shadow:var(--sh-soft)}
+.v26-stats-card .kpi{box-shadow:none !important;background:var(--bg) !important;border:1px solid var(--line) !important}
+.v26-stats-card .lvl{box-shadow:none !important;background:var(--bg) !important;border:1px solid var(--line) !important;padding:13px 16px !important}
+
+/* Практический хаб урока */
+.v26-phub{
+ background:var(--card) !important;border:1px solid var(--line) !important;
+ border-radius:18px !important;padding:20px 22px !important;box-shadow:var(--sh-soft) !important;
+}
+.v26-ptab{border-radius:10px !important;font-size:13px !important;padding:7px 12px !important}
+.v26-phub .quiz,.v26-phub .mastery{border:none !important;box-shadow:none !important;padding:6px 2px !important;margin:8px 0 4px !important;border-radius:0 !important}
+
+/* Тост и футер */
+#msa-toast{background:var(--ink);color:var(--card);box-shadow:var(--sh);z-index:960}
+.foot{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);font-size:12px;color:var(--faint)}
+
+@media(max-width:900px){
+ .main{padding:76px 16px 96px !important}
+ .hero{padding:18px 18px !important}
+ .plain,.card,.v5-gist{padding:16px 16px !important}
+ .v26-mission{padding:16px !important}
+ .v26-phub{padding:14px !important}
+ .tcard{padding:26px 18px !important}
+ .bigbtn{min-height:42px}
+}
+
+.v26-sbtn{white-space:nowrap;flex:1;min-width:0;padding:6px 9px !important;font-size:12.5px !important}
+.v26-sbtn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v26-tbtn{white-space:nowrap;padding:6px 8px !important;font-size:12px !important;flex:none}
+
 </style></head><body><div class="app">
 <aside class="side"><div class="brand">Marketing <span>Systems</span> Academy</div>
 <div class="sub">Путь к senior-маркетологу · теория + система + мастерство</div>
@@ -6199,6 +6386,11 @@ const DIAG_CARDS=[
    '<button type="button" class="difbtn'+(sc==='done'?' on':'')+'" onclick="setCardScope(\'done\')">🎯 Только пройденные уроки ('+inDone+')</button>'+
    '<button type="button" class="difbtn'+(sc==='all'?' on':'')+'" onclick="setCardScope(\'all\')">📚 Весь курс ('+all.length+')</button>';
  }
+ window.v26CardScopeStats=function(){
+  const all=buildCards(),sc=cardScope(),matched=sc==='all'?null:ensureCardScopeCache();
+  const scoped=matched?all.filter(c=>c.src==='Урок'||matched.has(c.id)):all;
+  return {sc,total:scoped.length,learned:scoped.filter(c=>S.cards&&S.cards[c.id]).length};
+ };
  const baseRT=typeof renderTrainer==='function'?renderTrainer:null;
  if(baseRT){
   window.renderTrainer=function(){
@@ -6238,6 +6430,19 @@ const baseNextCard=typeof nextCard==='function'?nextCard:null;
 if(baseNextCard){
  window.nextCard=function(){
   baseNextCard();
+  // Показываем в KPI уникальные карточки и счётчик именно активного фильтра (а не 6 в очереди / 419 всего)
+  const stat=document.getElementById('tr-stats');
+  if(stat&&typeof v26CardScopeStats==='function'){
+   const uniqQ=new Set((TQ||[]).map(x=>x&&x.c?x.c.id:'')).size;
+   const cs=v26CardScopeStats();
+   const kpis=stat.querySelectorAll('.kpi');
+   if(kpis[0]){const b=kpis[0].querySelector('b');if(b)b.textContent=uniqQ;}
+   if(kpis[2]){
+    const b=kpis[2].querySelector('b'),sp=kpis[2].querySelector('span');
+    if(b)b.textContent=cs.learned+' / '+cs.total;
+    if(sp)sp.textContent=cs.sc==='all'?'в работе · весь курс':'в работе · по пройденным урокам';
+   }
+  }
   if(!TCUR||TCUR.mode!=='test')return;
   const st=S.cards[TCUR.c.id]||{};
   const d1=fsrsNext(st,1).days,d2=fsrsNext(st,2).days;
@@ -7883,6 +8088,13 @@ window.v26OnMissionEvent=function(evKey){
  },1000);
 };
 
+function clipTitle(s,max){
+ const str=String(s||'').trim();
+ if(str.length<=max)return str;
+ const cut=str.slice(0,max);
+ const sp=cut.lastIndexOf(' ');
+ return (sp>max*0.5?cut.slice(0,sp):cut).replace(/[,:;—–-]+$/,'')+'…';
+}
 function renderMissionHubHTML(){
  const steps=buildDailyMission();
  const doneCnt=steps.filter(s=>s.done).length;
@@ -7913,9 +8125,9 @@ function renderMissionHubHTML(){
   '</div>'+
   '<div class="v26-ms-foot">'+
    (nextIdx>=0
-    ?'<button type="button" class="bigbtn" onclick="startNextMission()">▶ '+(doneCnt>0?'Идём дальше: ':'Начать: ')+esc(steps[nextIdx].title)+'</button>'+(nxt&&steps[nextIdx].key!=='lesson'?' <button type="button" class="bigbtn ghost" onclick="startLessonInFlow(\''+nxt.id+'\')">📖 Сразу к уроку: '+esc(nxt.title.slice(0,28))+'</button>':'')
+    ?'<button type="button" class="bigbtn" onclick="startNextMission()">▶ '+(doneCnt>0?'Идём дальше: ':'Начать: ')+esc(clipTitle(steps[nextIdx].title,44))+'</button>'+(nxt&&steps[nextIdx].key!=='lesson'?' <button type="button" class="bigbtn ghost" onclick="startLessonInFlow(\''+nxt.id+'\')">📖 К уроку: '+esc(clipTitle(nxt.title,34))+'</button>':'')
     :(nxt
-      ?'<button type="button" class="bigbtn" onclick="startLessonInFlow(\''+nxt.id+'\')">▶ Взять следующий урок: '+esc(nxt.title)+'</button> <button type="button" class="bigbtn ghost" onclick="show(\'roleplay\')">🎭 Ролевой диалог</button> <button type="button" class="bigbtn ghost" onclick="show(\'project\')">🧭 Мой проект</button>'
+      ?'<button type="button" class="bigbtn" onclick="startLessonInFlow(\''+nxt.id+'\')">▶ Следующий урок: '+esc(clipTitle(nxt.title,38))+'</button> <button type="button" class="bigbtn ghost" onclick="show(\'roleplay\')">🎭 Ролевой диалог</button> <button type="button" class="bigbtn ghost" onclick="show(\'project\')">🧭 Мой проект</button>'
       :'<button type="button" class="bigbtn" onclick="show(\'roleplay\')">🎭 Ролевой диалог</button> <button type="button" class="bigbtn ghost" onclick="show(\'project\')">🧭 Мой проект</button>'))+
   '</div>'+
   (wp.length?'<div class="v26-ms-wp">🧭 <b>Фокус твоего ИИ-коуча сейчас:</b> '+wp.map(x=>'<span class="v26-wp-pill">'+esc(x)+'</span>').join(' ')+'</div>':'')+
@@ -7945,7 +8157,7 @@ if(typeof renderDash==='function'&&!renderDash._v26m){
   host.querySelectorAll('.sec-t').forEach(el=>{if(/Твой прогресс/.test(el.textContent))el.remove();});
   const dact=host.querySelector('.dactions');if(dact)dact.remove();
 
-  // Собираем всё второстепенное в одну свёрнутую диагностику
+  // Собираем всё второстепенное в одну свёрнутую диагностику (включая старый статичный блок «Как учиться» под #dash)
   const diag=document.createElement('details');
   diag.className='v26-diag-more';
   diag.innerHTML='<summary>🧰 Диагностика, прогресс по частям и настройки</summary><div class="v26-diag-body"></div>';
@@ -7954,6 +8166,13 @@ if(typeof renderDash==='function'&&!renderDash._v26m){
    if(ch===lvl||ch===kpis)return;
    diagBody.appendChild(ch);
   });
+  const homeView=document.getElementById('home');
+  if(homeView){
+   [...homeView.children].forEach(ch=>{
+    if(ch.id==='dash'||ch.classList.contains('hero'))return;
+    diagBody.appendChild(ch);
+   });
+  }
 
   // Компактная карточка статистики (уровень + 4 KPI + прогресс текущей части)
   const stats=document.createElement('div');
@@ -8130,14 +8349,35 @@ function updateCourseNavCounts(){
 function reorganizeSidebar(){
  const nav=document.querySelector('aside.side, nav');if(!nav||nav.dataset.v26clean)return;
  nav.dataset.v26clean='1';
- // 1. Переименовать «Обзор» в «🎯 Сегодня» + скрыть лишний заголовок «Начало»
+ // 1. Главная «🎯 Сегодня» (убираем лишний заголовок «Начало» и лишнюю точку рядом с иконкой)
+ nav.querySelectorAll('.ng').forEach(g=>{if(/^Начало$/i.test(g.textContent.trim()))g.style.display='none';});
  const homeNav=nav.querySelector('.nl[data-t="home"]');
- if(homeNav)homeNav.innerHTML='<span class="dot"></span>🎯 Сегодня';
+ if(homeNav)homeNav.innerHTML='<span class="v26-nico">🎯</span><span>Сегодня</span>';
  // 2. Скрыть дублирующие разделы из главного меню (остаются доступны через ⌘K и ссылки)
  ['path','skills','sync'].forEach(t=>{
   const el=nav.querySelector('.nl[data-t="'+t+'"]');
   if(el)el.style.display='none';
  });
+ // 2b. Наводим единый чистый порядок в блоке «Практика» (иконка + короткое название, без лишней точки)
+ const prHeader=[...nav.querySelectorAll('.ng')].find(g=>/Практика/i.test(g.textContent));
+ const prSpec=[
+  ['trainer','🎴','Карточки'],
+  ['lab','🧮','Расчёты'],
+  ['think','🧠','Мышление'],
+  ['roleplay','🎭','Ролевые диалоги'],
+  ['project','🧭','Мой проект'],
+  ['exam','📝','Экзамен'],
+ ];
+ if(prHeader){
+  let anchor=prHeader;
+  prSpec.forEach(([id,ico,lbl])=>{
+   const el=nav.querySelector('.nl[data-t="'+id+'"]');if(!el)return;
+   const badge=el.querySelector('.badge');
+   el.innerHTML='<span class="v26-nico">'+ico+'</span><span>'+lbl+'</span>';
+   if(badge)el.appendChild(badge);
+   anchor.after(el);anchor=el;
+  });
+ }
  // 3. Спрятать все 68 уроков в свёрнутую группу «📖 Программа курса» с аккордеоном по частям
  const lessonHeaders=[...nav.querySelectorAll('.ng')].filter(g=>{
   const nx=g.nextElementSibling;
@@ -8146,7 +8386,7 @@ function reorganizeSidebar(){
  if(lessonHeaders.length){
   const courseDet=document.createElement('details');
   courseDet.className='v26-coursegrp';
-  courseDet.innerHTML='<summary><span>📖 Программа курса</span><span class="v26-partcnt" id="v26-course-cnt">0/68</span></summary><div class="v26-courselist"></div>';
+  courseDet.innerHTML='<summary><span><span class="v26-nico">📖</span> Программа курса</span><span class="v26-partcnt" id="v26-course-cnt">0/68</span></summary><div class="v26-courselist"></div>';
   const cList=courseDet.querySelector('.v26-courselist');
   lessonHeaders[0].before(courseDet);
   lessonHeaders.forEach(h=>{
@@ -8166,27 +8406,30 @@ function reorganizeSidebar(){
   });
   updateCourseNavCounts();
  }
- // 4. Свернуть справочники + капстоуны в одну аккуратную группу «📚 Справочник»
+ // 4. Свернуть справочники + капстоуны + выгрузку черновика в одну аккуратную группу «📚 Справочник»
  const refIds=['frameworks','cases','books','glossary','drill'];
  const refEls=refIds.map(t=>nav.querySelector('.nl[data-t="'+t+'"]')).filter(Boolean);
+ const nbExp=[...nav.querySelectorAll('.nl')].find(el=>/Черновик:\s*выгрузка/i.test(el.textContent||''));
+ if(nbExp&&!refEls.includes(nbExp))refEls.push(nbExp);
  if(refEls.length){
   nav.querySelectorAll('.ng').forEach(g=>{
    if(/Справочник|Библиотека/i.test(g.textContent))g.style.display='none';
   });
   const det=document.createElement('details');
   det.className='v26-refgrp';
-  det.innerHTML='<summary>📚 Справочник и капстоуны ('+refEls.length+')</summary><div class="v26-reflist"></div>';
+  det.innerHTML='<summary><span><span class="v26-nico">📚</span> Справочник</span><span class="v26-partcnt">'+refEls.length+'</span></summary><div class="v26-reflist"></div>';
   const list=det.querySelector('.v26-reflist');
+  const refNames={frameworks:'Фреймворки',cases:'Банк кейсов',books:'Канон: книги',glossary:'Глоссарий',drill:'Капстоуны и кейсы 🤖'};
   refEls.forEach(el=>{
-   if(el.dataset.t==='drill')el.innerHTML='<span class="dot"></span>🏆 Капстоуны и кейсы 🤖';
+   if(refNames[el.dataset.t])el.innerHTML='<span class="dot"></span><span>'+refNames[el.dataset.t]+'</span>';
    list.appendChild(el);
   });
   nav.appendChild(det);
  }
- // 5. Кнопка сворачивания самого сайдбара на десктопе
+ // 5. Кнопка сворачивания самого сайдбара на десктопе (отдельный класс .v26-cbtn, чтобы applyTheme не затирал «⟨»!)
  const acts=nav.querySelector('.v26-sideacts');
  if(acts&&!acts.querySelector('.v26-hide-side')){
-  const hb=document.createElement('button');hb.type='button';hb.className='v26-tbtn v26-hide-side';
+  const hb=document.createElement('button');hb.type='button';hb.className='v26-cbtn v26-hide-side';
   hb.title='Скрыть боковое меню (режим фокуса)';hb.textContent='⟨';
   hb.onclick=()=>toggleSidebar(true);
   acts.appendChild(hb);
@@ -8196,6 +8439,9 @@ function reorganizeSidebar(){
 
 function initV26(){
  if(initV26._ran)return;initV26._ran=1;
+ // Гарантируем, что #lab (v22) и #think (v23) уже созданы ДО перестройки сайдбара!
+ if(typeof initV22==='function')initV22();
+ if(typeof initV23==='function')initV23();
  applyTheme();
  migrateNotesToDraft();
  // Кнопки поиска и темы в сайдбаре
@@ -8219,9 +8465,9 @@ function initV26(){
  const thinkNav=document.querySelector('.nl[data-t="think"]')||document.querySelector('.nl[data-t="drill"]');
  if(thinkNav&&!document.querySelector('.nl[data-t="roleplay"]')){
   const rp=document.createElement('div');rp.className='nl';rp.dataset.t='roleplay';
-  rp.innerHTML='<span class="dot"></span>🎭 Ролевые диалоги';rp.onclick=()=>{RP_CUR=null;show('roleplay');};
+  rp.innerHTML='<span class="v26-nico">🎭</span><span>Ролевые диалоги</span>';rp.onclick=()=>{RP_CUR=null;show('roleplay');};
   const pj=document.createElement('div');pj.className='nl';pj.dataset.t='project';
-  pj.innerHTML='<span class="dot"></span>🧭 Мой проект';pj.onclick=()=>show('project');
+  pj.innerHTML='<span class="v26-nico">🧭</span><span>Мой проект</span>';pj.onclick=()=>show('project');
   thinkNav.after(rp,pj);
  }
  const home=document.getElementById('home');
@@ -8233,6 +8479,10 @@ function initV26(){
   pv.innerHTML='<div class="hero"><div class="eyebrow">Портфолио · система</div><h2>Мой проект 🧭</h2><p>Собери сквозную стратегию на реальном бизнесе за 10 шагов. ИИ проверяет не только каждый шаг, но и противоречия между ними.</p></div><div id="pj-body"></div>';
   home.parentElement.appendChild(pv);
  }
+ // Переносим .foot в самый конец .main, чтобы футер НЕ висел сверху над #trainer/#exam/#lab/#think!
+ const mainEl=home?home.parentElement:null;
+ const footEl=mainEl?mainEl.querySelector(':scope > .foot'):null;
+ if(mainEl&&footEl)mainEl.appendChild(footEl);
  // Обновить show() на новые разделы и панель миссии
  if(typeof show==='function'&&!show._v26){
   const baseShow=show;

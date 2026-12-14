@@ -896,6 +896,26 @@ body.v26-side-off .main{margin:0 auto}
 .v26-stale-btn{border:1px solid var(--badline,#e5b4b4);background:var(--card);color:var(--ink);padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer}
 .v26-stale-btn:hover{border-color:var(--accent);color:var(--accent)}
 
+/* ===== v26.13: Чёткая визуальная иерархия ответов/разборов и единая цепочка урока ===== */
+.v26-answered .opt:not(.right):not(.wrong){opacity:.6}
+.opt.right{background:color-mix(in srgb,var(--ok) 14%,var(--card)) !important;border:2px solid var(--ok) !important;color:var(--ink);font-weight:700;position:relative;padding-left:38px !important}
+.opt.right::before{content:'✓';position:absolute;left:11px;top:50%;transform:translateY(-50%);width:20px;height:20px;border-radius:50%;background:var(--ok);color:#fff;font-size:12px;font-weight:900;display:inline-flex;align-items:center;justify-content:center}
+.opt.wrong{background:color-mix(in srgb,var(--bad) 13%,var(--card)) !important;border:2px solid var(--bad) !important;color:var(--ink);position:relative;padding-left:38px !important}
+.opt.wrong::before{content:'✗';position:absolute;left:11px;top:50%;transform:translateY(-50%);width:20px;height:20px;border-radius:50%;background:var(--bad);color:#fff;font-size:12px;font-weight:900;display:inline-flex;align-items:center;justify-content:center}
+
+.mwhy.is-ok,.qfb.is-ok,.whybox.is-ok{display:block;margin-top:14px !important;padding:13px 16px !important;border-radius:12px !important;border:1.5px solid var(--ok) !important;border-left:5px solid var(--ok) !important;background:color-mix(in srgb,var(--ok) 10%,var(--card)) !important;color:var(--ink) !important;font-size:14px !important;line-height:1.55 !important}
+.mwhy.is-bad,.qfb.is-bad,.whybox.is-bad{display:block;margin-top:14px !important;padding:13px 16px !important;border-radius:12px !important;border:1.5px solid var(--bad) !important;border-left:5px solid var(--bad) !important;background:color-mix(in srgb,var(--bad) 10%,var(--card)) !important;color:var(--ink) !important;font-size:14px !important;line-height:1.55 !important}
+.v26-fb-pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:800;letter-spacing:.04em;margin-right:8px;vertical-align:1px}
+.is-ok .v26-fb-pill{background:var(--ok);color:#fff}
+.is-bad .v26-fb-pill{background:var(--bad);color:#fff}
+
+.v26-plan-det{margin:12px 0;padding:8px 12px;border:1px dashed var(--line);border-radius:10px;background:var(--bg)}
+.v26-plan-det>summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--muted);list-style:none}
+.v26-plan-det>summary::-webkit-details-marker{display:none}
+.v26-plan-det>summary:hover{color:var(--ink)}
+.v26-plan-in{margin-top:8px}
+.v26-chain-next{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+
 </style></head><body><div class="app">
 <aside class="side"><div class="brand">Marketing <span>Systems</span> Academy</div>
 <div class="sub">Путь к senior-маркетологу · теория + система + мастерство</div>
@@ -6645,11 +6665,20 @@ function buildPracticeHub(v,matched){
   if(idx<items.length-1){
    const nx=items[idx+1];
    const nxSt=practiceStepStatus(lid,nx.key,matched);
-   const nr=document.createElement('div');nr.className='v26-pnext';
+   const nr=document.createElement('div');nr.className='v26-pnext';nr.dataset.for=it.key;
    const nb=document.createElement('button');nb.type='button';nb.className='bigbtn ghost';nb.style.cssText='padding:7px 14px;font-size:13px';
    nb.textContent='Дальше: '+(idx+2)+'. '+nxSt.label.replace(/\s*\(.*\)$/,'')+' →';
    nb.onclick=()=>v26OpenPracticeTab(lid,nx.key);
    nr.appendChild(nb);panel.appendChild(nr);
+  }else{
+   const nxLes=typeof nextLesson==='function'?nextLesson(lid):null;
+   if(nxLes){
+    const nr=document.createElement('div');nr.className='v26-pnext';nr.dataset.for=it.key;
+    const nb=document.createElement('button');nb.type='button';nb.className='bigbtn ghost';nb.style.cssText='padding:7px 14px;font-size:13px';
+    nb.textContent='Следующий урок: '+nxLes.title+' ▶';
+    nb.onclick=()=>{if(typeof startLessonInFlow==='function'&&MISSION_FLOW)startLessonInFlow(nxLes.id);else show(nxLes.id);};
+    nr.appendChild(nb);panel.appendChild(nr);
+   }
   }
   panelsEl.appendChild(panel);
  });
@@ -7157,12 +7186,19 @@ window.submitSitu=function(id,forceFinal){
    save();paint();
    if(typeof v26OnMissionEvent==='function')v26OnMissionEvent('practice');
   }
+  const nxPractice=isFinal?nextPracticeStep(id,'situ'):null;
+  const nxLes=isFinal?nextLesson(id):null;
+  const nextChainHtml=isFinal?('<div class="v26-chain-next">'+
+   (nxPractice
+    ?'<button type="button" class="bigbtn" onclick="v26OpenPracticeTab(\''+id+'\',\''+nxPractice.key+'\')">▶ Дальше по уроку: '+nxPractice.num+'. '+esc(nxPractice.label)+'</button>'
+    :(nxLes?'<button type="button" class="bigbtn" onclick="v26GoNextLesson(\''+id+'\')">▶ Следующий урок: '+esc(nxLes.title)+'</button>':''))+
+   ' <button type="button" class="bigbtn ghost" onclick="returnToMissionHome()">🎯 В «Сегодня»</button></div>'):'';
   box.innerHTML=renderCoachCard(j,{
    attempt:nextAttempt,forceFinal:isFinal,maxScore:100,xpNote,
    onResubmit:'submitSitu(\''+id+'\')',
    onRefine:'v26FocusEl(\'situ-inp-'+id+'\')',
    onFinal:'submitSitu(\''+id+'\',true)',
-   modelHtml:'<details style="margin-top:10px"><summary style="cursor:pointer;color:var(--accent)">Сверить с общим эталоном курса</summary>'+situModel(id)+'</details>'
+   modelHtml:nextChainHtml+'<details style="margin-top:10px"><summary style="cursor:pointer;color:var(--accent)">Сверить с общим эталоном курса</summary>'+situModel(id)+'</details>'
   });
  }).catch(e=>{const a=/401|authenticate|Invalid auth/i.test(e.message);box.innerHTML='<div class="co err"><span class="ct">'+(a?'ИИ не авторизован':'ИИ недоступен')+'</span>'+(a?'Облако не пустило запрос. Пока сверься с эталоном:':'('+esc(e.message)+') Сверься с эталоном сам:')+'</div>'+situModel(id);});
 };
@@ -7276,17 +7312,74 @@ window.v26ExplainWrongMCQ=function(key,btn){
   btn.replaceWith(renderMcqCoachEl(j));
  }).catch(e=>{btn.disabled=false;btn.textContent='🤖 Почему мой вариант не сработал?';toast('ИИ не ответил: '+e.message);});
 };
+function styleFeedbackBox(el,ok,label){
+ if(!el)return;
+ el.classList.remove('is-ok','is-bad');
+ el.classList.add(ok?'is-ok':'is-bad');
+ if(!el.querySelector('.v26-fb-pill')){
+  el.insertAdjacentHTML('afterbegin','<span class="v26-fb-pill">'+(ok?'✓ ':'✗ ')+label+'</span>');
+ }
+}
+if(typeof ansPre==='function'&&!ansPre._v26ui){
+ const baseAnsPre=ansPre;
+ window.ansPre=function(el,id,qi){
+  const r=baseAnsPre.apply(this,arguments);
+  const host=document.getElementById('pre-'+id);
+  if(host){
+   host.classList.add('v26-answered');
+   const ok=el&&el.classList.contains('right');
+   const w=host.querySelector('.mwhy');
+   if(w){
+    w.innerHTML=w.innerHTML.replace(/^<b>(Верно\.|Пока мимо[^<]*)<\/b>\s*/,'');
+    styleFeedbackBox(w,ok,ok?'ВЕРНО — ОТЛИЧНАЯ ИНТУИЦИЯ':'ПОКА МИМО — И ЭТО ПОЛЕЗНО');
+   }
+  }
+  return r;
+ };
+ ansPre._v26ui=1;
+}
+if(typeof quiz==='function'&&!quiz._v26ui){
+ const baseQuiz=quiz;
+ window.quiz=function(el,c,i){
+  const r=baseQuiz.apply(this,arguments);
+  const qBox=el?el.closest('.quiz'):null;
+  if(qBox){
+   qBox.classList.add('v26-answered');
+   const f=qBox.querySelector('.qfb');
+   if(f){
+    const ok=i===c;
+    f.querySelectorAll('.v26-fb-pill').forEach(x=>x.remove());
+    styleFeedbackBox(f,ok,ok?'ВЕРНО':'НЕ СОВСЕМ — СМОТРИ ПОДСВЕЧЕННЫЙ ВАРИАНТ');
+   }
+   if(i===c){
+    const panel=qBox.closest('.v26-ppanel');
+    const nb=panel?panel.querySelector('.v26-pnext .bigbtn'):null;
+    if(nb)nb.classList.remove('ghost');
+   }
+  }
+  return r;
+ };
+ quiz._v26ui=1;
+}
 if(typeof confMQ==='function'&&!confMQ._v26c){
  const baseConfMQ=confMQ;
  window.confMQ=function(sure){
   const q=MQ&&MQ.qs?MQ.qs[MQ.i]:null;
   const k=MQ?MQ.pend:null;
+  const lidNow=MQ?MQ.id:null;
   const r=baseConfMQ.apply(this,arguments);
+  const ok=Boolean(q&&k===q.c);
+  const host=lidNow?document.getElementById('mst-'+lidNow):null;
+  if(host)host.classList.add('v26-answered');
+  const w=document.getElementById('mwhy');
+  if(w&&q){
+   w.innerHTML=w.innerHTML.replace(/^<b>(Верно\.|Мимо\.)/,'<b>');
+   styleFeedbackBox(w,ok,ok?'ВЕРНО':(sure?'МИМО · ИЛЛЮЗИЯ ЗНАНИЯ':'МИМО'));
+  }
   if(q&&k!=null&&k!==q.c&&graderURL()){
-   const w=document.getElementById('mwhy');
    if(w&&!w.querySelector('.v26-mcoach-btn')){
     const key='mq_'+Date.now();
-    MCQ_CTX[key]={lesson:lessonTitle(q.lid||(MQ&&MQ.id)||''),q:q.q,picked:q.o[k]||'',correct:q.o[q.c]||'',why:q.why||''};
+    MCQ_CTX[key]={lesson:lessonTitle(q.lid||lidNow||''),q:q.q,picked:q.o[k]||'',correct:q.o[q.c]||'',why:q.why||''};
     w.insertAdjacentHTML('beforeend','<div style="margin-top:8px"><button type="button" class="bigbtn ghost v26-mcoach-btn" style="padding:6px 12px;font-size:12.5px" onclick="v26ExplainWrongMCQ(\''+key+'\',this)">🤖 Почему мой вариант не сработал?</button></div>');
    }
   }
@@ -7300,6 +7393,16 @@ if(typeof examAns==='function'&&!examAns._v26c){
   const q=typeof EQ!=='undefined'&&EQ[EI]?EQ[EI]:null;
   const picked=el?el.textContent.trim():'';
   const r=baseExamAns.apply(this,arguments);
+  const qBox=el?el.closest('.quiz'):null;
+  if(qBox)qBox.classList.add('v26-answered');
+  const w=document.getElementById('ex-why');
+  if(w){
+   const wb=w.querySelector('.whybox');
+   if(wb){
+    wb.innerHTML=wb.innerHTML.replace(/^<b>[✓✗]\s*[^<]+<\/b>\s*/,'');
+    styleFeedbackBox(wb,Boolean(ok),ok?'ВЕРНО':'МИМО · ПРАВИЛЬНЫЙ ОТВЕТ ПОДСВЕЧЕН');
+   }
+  }
   if(q&&q.q){
    const sig=(q._origQ||q.q).slice(0,100);
    S.examWrong=Array.isArray(S.examWrong)?S.examWrong:[];
@@ -7307,7 +7410,6 @@ if(typeof examAns==='function'&&!examAns._v26c){
    else if(S.examWrong.includes(sig)){S.examWrong=S.examWrong.filter(x=>x!==sig);save();}
   }
   if(!ok&&q&&graderURL()){
-   const w=document.getElementById('ex-why');
    const corr=(q.opts||[]).find(o=>o.correct);
    if(w&&corr&&!w.querySelector('.v26-mcoach-btn')){
     const key='ex_'+Date.now();
@@ -7710,13 +7812,13 @@ function renderMissionBar(){
   const cd=MISSION_FLOW._cd;
   if(MISSION_FLOW.key==='lesson'){
    const lid=MISSION_FLOW.lid;
-   const situUndone=lid&&!(S.situ&&S.situ[lid]&&S.situ[lid].done);
+   const nxPractice=lid?nextPracticeStep(lid,'mastery'):null;
    const nx=nextLesson(lid);
    bar.innerHTML=
-    '<div class="v26-mb-info"><b>✅ Урок сдан!</b> <span>Сегодня уроков: '+(tc().lessons||1)+' · выбери следующий шаг</span></div>'+
+    '<div class="v26-mb-info"><b>✅ Урок сдан!</b> <span>Сегодня уроков: '+(tc().lessons||1)+(nxPractice?' · остался шаг практики по уроку':'')+'</span></div>'+
     '<div class="v26-mb-acts">'+
-     (situUndone?'<button type="button" class="bigbtn ghost" onclick="v26OpenPracticeTab(\''+lid+'\',\'situ\');document.getElementById(\'v26-phub-'+lid+'\')?.scrollIntoView({behavior:\'smooth\'})">🎯 Ситуация с ИИ</button>':'')+
-     (nx?'<button type="button" class="bigbtn" onclick="startLessonInFlow(\''+nx.id+'\')">▶ Следующий урок: '+esc(nx.title.slice(0,26))+'</button>':'')+
+     (nxPractice?'<button type="button" class="bigbtn" onclick="v26OpenPracticeTab(\''+lid+'\',\''+nxPractice.key+'\');document.getElementById(\'v26-phub-'+lid+'\')?.scrollIntoView({behavior:\'smooth\'})">▶ '+nxPractice.num+'. '+esc(nxPractice.label)+'</button>':'')+
+     (nx?'<button type="button" class="bigbtn'+(nxPractice?' ghost':'')+'" onclick="startLessonInFlow(\''+nx.id+'\')">'+(nxPractice?'Пропустить к следующему уроку →':'▶ Следующий урок: '+esc(nx.title.slice(0,26)))+'</button>':'')+
      '<button type="button" class="bigbtn ghost" onclick="returnToMissionHome()">🎯 В «Сегодня»</button>'+
     '</div>';
    return;
@@ -7883,12 +7985,80 @@ if(typeof renderDash==='function'&&!renderDash._v26m){
  renderDash._v26m=1;
 }
 
+// Единая цепочка шагов внутри урока (без конфликта «Следующий урок» vs «3. Ситуация с ИИ»)
+function nextPracticeStep(lid,afterKey){
+ const hub=document.getElementById('v26-phub-'+lid);if(!hub)return null;
+ const keys=hub._keys||[],matched=hub._matched||[];
+ const from=afterKey?keys.indexOf(afterKey):-1;
+ for(let i=from+1;i<keys.length;i++){
+  const st=practiceStepStatus(lid,keys[i],matched);
+  if(!st.done)return {key:keys[i],num:i+1,label:st.label.replace(/\s*\(.*\)$/,'')};
+ }
+ return null;
+}
+window.v26GoNextLesson=function(fromId){
+ const nx=nextLesson(fromId);if(!nx){show('home');return;}
+ if(MISSION_FLOW)startLessonInFlow(nx.id);else show(nx.id);
+};
+function harmonizeMasteryResult(lid){
+ const host=document.getElementById('mst-'+lid);if(!host||!S.done.includes(lid))return;
+ const nxStep=nextPracticeStep(lid,'mastery');
+ const nxLes=nextLesson(lid);
+ // Прячем дублирующую нижнюю кнопку .v26-pnext на вкладке mastery, т.к. главная кнопка уже в карточке результата
+ const panel=host.closest('.v26-ppanel');
+ const pnext=panel?panel.querySelector('.v26-pnext'):null;
+ if(pnext)pnext.style.display='none';
+
+ // Если есть «План применения» (textarea#plan-lid) — убираем в аккуратный сворачиваемый спойлер, чтобы не разрывал цепочку
+ const planTa=host.querySelector('#plan-'+lid);
+ if(planTa&&!host.querySelector('.v26-plan-det')){
+  const det=document.createElement('details');det.className='v26-plan-det';
+  det.innerHTML='<summary>🎯 Записать план применения в работе (опционально)</summary><div class="v26-plan-in"></div>';
+  const pin=det.querySelector('.v26-plan-in');
+  const prevTitle=planTa.previousElementSibling;
+  if(prevTitle&&/План применения/.test(prevTitle.textContent))prevTitle.remove();
+  const planFb=host.querySelector('#planfb-'+lid);
+  const saveBtn=host.querySelector('button[onclick^="savePlan"]');
+  const aiBtn=host.querySelector('button[onclick^="aiPlan"]');
+  planTa.before(det);
+  pin.appendChild(planTa);
+  if(saveBtn)pin.appendChild(saveBtn);
+  if(aiBtn)pin.appendChild(aiBtn);
+  if(planFb)pin.appendChild(planFb);
+ }
+
+ // Пересобираем нижние кнопки перехода строго по цепочке урока: сначала Ситуация/Расчёты, потом Следующий урок!
+ host.querySelectorAll('button[onclick^="show("], button[onclick^="startMastery("], .v26-chain-next').forEach(b=>b.remove());
+ const row=document.createElement('div');row.className='v26-chain-next';
+ row.innerHTML=
+  (nxStep
+   ?'<button type="button" class="bigbtn" onclick="v26OpenPracticeTab(\''+lid+'\',\''+nxStep.key+'\')">▶ Дальше по уроку: '+nxStep.num+'. '+esc(nxStep.label)+'</button>'+
+    (nxLes?'<button type="button" class="bigbtn ghost" onclick="v26GoNextLesson(\''+lid+'\')">Пропустить к следующему уроку →</button>':'')
+   :(nxLes?'<button type="button" class="bigbtn" onclick="v26GoNextLesson(\''+lid+'\')">▶ Следующий урок: '+esc(nxLes.title)+'</button>':''))+
+  '<button type="button" class="bigbtn ghost" onclick="startMastery(\''+lid+'\')">Пересдать для тренировки</button>';
+ host.appendChild(row);
+}
+
 // Хуки событий завершения шагов (карточки, урок, экзамен, расчёт, мышление)
+if(typeof masteryHTML==='function'&&!masteryHTML._v26h){
+ const baseMH=masteryHTML;
+ window.masteryHTML=function(id){
+  const html=baseMH.apply(this,arguments);
+  if(isLesson(id)&&S.done.includes(id))setTimeout(()=>harmonizeMasteryResult(id),0);
+  return html;
+ };
+ masteryHTML._v26h=1;
+}
 if(typeof finishMastery==='function'&&!finishMastery._v26m){
  const baseFM=finishMastery;
  window.finishMastery=function(){
+  const curId=MQ?MQ.id:null;
   const before=S.done.length;
   const r=baseFM.apply(this,arguments);
+  if(curId&&isLesson(curId)){
+   harmonizeMasteryResult(curId);
+   if(typeof v26RefreshPracticeHub==='function')v26RefreshPracticeHub(curId);
+  }
   if(S.done.length>before)v26OnMissionEvent('lesson');
   return r;
  };

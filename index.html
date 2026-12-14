@@ -7100,8 +7100,9 @@ function renderCoachCard(j,opts){
    (qs.length?'<div class="v26-ch-qs"><div class="v26-ch-qt">🤔 Подумай и докрути свой ответ (вопросы коуча):</div><ol>'+qs.map(q=>'<li>'+esc(q)+'</li>').join('')+'</ol></div>':'')+
    (j.coach_challenge?'<div class="v26-ch-chal"><b>🎯 Что дописать сейчас:</b> '+esc(j.coach_challenge)+'</div>':'')+
    '<div class="v26-ch-acts">'+
-    '<button type="button" class="bigbtn" onclick="'+opts.onRefine+'">✏️ Доработать ответ</button>'+
-    '<button type="button" class="bigbtn ghost" onclick="'+opts.onFinal+'">Показать итог и эталон сейчас</button>'+
+    '<button type="button" class="bigbtn" onclick="'+opts.onResubmit+'">🔄 Проверить доработанный ответ</button>'+
+    '<button type="button" class="bigbtn ghost" onclick="'+opts.onRefine+'">✏️ К полю ответа</button>'+
+    '<button type="button" class="bigbtn ghost" onclick="'+opts.onFinal+'">Показать итог и эталон</button>'+
    '</div></div>';
  }
  const str=(j.strengths||j.did||[]).filter(Boolean);
@@ -7158,6 +7159,7 @@ window.submitSitu=function(id,forceFinal){
   }
   box.innerHTML=renderCoachCard(j,{
    attempt:nextAttempt,forceFinal:isFinal,maxScore:100,xpNote,
+   onResubmit:'submitSitu(\''+id+'\')',
    onRefine:'v26FocusEl(\'situ-inp-'+id+'\')',
    onFinal:'submitSitu(\''+id+'\',true)',
    modelHtml:'<details style="margin-top:10px"><summary style="cursor:pointer;color:var(--accent)">Сверить с общим эталоном курса</summary>'+situModel(id)+'</details>'
@@ -7198,6 +7200,7 @@ window.submitCase=async function(forceFinal){
   }
   box.innerHTML=renderCoachCard(j,{
    attempt:nextAttempt,forceFinal:isFinal,maxScore:100,xpNote,
+   onResubmit:'submitCase()',
    onRefine:'v26FocusEl(\'case-inp\')',
    onFinal:'submitCase(true)',
    modelHtml:'<details style="margin-top:10px"><summary style="cursor:pointer;color:var(--accent)">Сверить с общим эталоном курса</summary>'+modelBlock(s)+'</details>'
@@ -7238,6 +7241,7 @@ window.thAI=function(id,btn,forceFinal){
   }
   box.innerHTML=renderCoachCard(j,{
    attempt:nextAttempt,forceFinal:isFinal,maxScore:10,xpNote:'',
+   onResubmit:'thAI(\''+id+'\',null)',
    onRefine:'v26FocusEl(\'th-ans\')',
    onFinal:'thAI(\''+id+'\',null,true)',
    modelHtml:''
@@ -7348,37 +7352,89 @@ window.revealSitu=function(id){
  if(box)box.innerHTML=situModel(id);
 };
 
-// Улучшенный Teach-back (aiExplain): после наводящих вопросов коуча можно ДОРАБОТАТЬ объяснение, а не терять текст!
-const EXPLAIN_DRAFT={};
-window.v26RefineExplain=function(id){
+// Улучшенный Teach-back (renderRecall + aiExplain): ответ ученика НИКОГДА не стирается,
+// замечания коуча появляются рядом под полем ввода, чтобы можно было докрутить текст и нажать «Проверить ещё раз»!
+const EXPLAIN_SESS={};
+window.renderRecall=function(id){
  const host=document.getElementById('mst-'+id);if(!host)return;
- renderRecall(id);
- const ta=host.querySelector('textarea');
- if(ta&&EXPLAIN_DRAFT[id]){ta.value=EXPLAIN_DRAFT[id];ta.focus();}
+ const ai=graderURL();
+ const sess=EXPLAIN_SESS[id]||(EXPLAIN_SESS[id]={attempt:0,history:[],draft:''});
+ host.innerHTML=
+  '<div class="mh">Шаг 1 из 2 — объясни, как стажёру</div>'+
+  '<p style="color:var(--muted);font-size:14px">Не подглядывая в конспект, объясни главное из урока своими словами — как будто учишь стажёра. Коуч покажет, что упустил, прямо ниже — сможешь сразу докрутить ответ и проверить ещё раз.</p>'+
+  '<textarea class="mrec" id="rec-ta-'+id+'" placeholder="Смотри, суть в том, что…">'+esc(sess.draft||'')+'</textarea>'+
+  '<div id="rec-acts-'+id+'" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'+
+   (ai?'<button type="button" class="bigbtn" id="rec-go-'+id+'" onclick="aiExplain(\''+id+'\')">🤖 Проверить у ИИ</button> ':'')+
+   '<button type="button" class="bigbtn ghost" onclick="revealRecall(\''+id+'\')">Сверить с ключевыми идеями</button>'+
+  '</div>'+
+  '<div id="rec-fb-'+id+'"></div>'+
+  '<div id="rec-ideas-'+id+'"></div>';
+ const ta=document.getElementById('rec-ta-'+id);
+ if(ta)ta.oninput=()=>{sess.draft=ta.value;};
+ host.scrollIntoView({block:'center'});
+};
+window.revealRecall=function(id){
+ const bank=masteryBank()[id],host=document.getElementById('mst-'+id);if(!host)return;
+ const ta=document.getElementById('rec-ta-'+id)||host.querySelector('textarea');
+ if(ta&&ta.value.trim().length<25){toast('Сначала объясни своими словами — хотя бы пару предложений. Усилие вспомнить и есть запоминание.');return;}
+ const box=document.getElementById('rec-ideas-'+id);
+ const html='<div class="co tip" style="margin-top:12px"><span class="ct">📌 Ключевые идеи урока</span>'+
+  '<ol style="margin:6px 0 8px 18px;font-size:14px">'+bank.recall.map(r=>'<li style="margin:4px 0">'+r+'</li>').join('')+'</ol>'+
+  '<div style="color:var(--muted);font-size:13px">Что-то упустил — допиши выше или перечитай нужный раздел, потом переходи к вопросам.</div></div>';
+ if(box){
+  box.innerHTML=html;
+  const acts=document.getElementById('rec-acts-'+id);
+  if(acts&&!acts.querySelector('[data-nextmq]')){
+   acts.insertAdjacentHTML('beforeend','<button type="button" class="bigbtn" data-nextmq="1" onclick="nextMQ()">Шаг 2 — вопросы ▶</button>');
+  }
+ }else{
+  host.innerHTML=html+'<button type="button" class="bigbtn" style="margin-top:10px" onclick="nextMQ()">Шаг 2 — вопросы ▶</button>';
+ }
 };
 window.aiExplain=function(id){
  const host=document.getElementById('mst-'+id);if(!host)return;
- const ta=host.querySelector('textarea');const ans=(ta?ta.value:'').trim();
+ const ta=document.getElementById('rec-ta-'+id)||host.querySelector('textarea');
+ const ans=(ta?ta.value:'').trim();
  if(ans.length<25){toast('Объясни хотя бы в пару предложений');return;}
- EXPLAIN_DRAFT[id]=ans;
- host.querySelectorAll('button').forEach(b=>{b.disabled=true;});
- const b0=host.querySelector('button');if(b0)b0.textContent='🧭 Коуч читает объяснение…';
- fetch(graderURL()+'/grade?k='+CLOUD_KEY,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({kind:'explain',lesson_title:lessonTitle(id),recall:masteryBank()[id].recall,answer:ans})})
+ const sess=EXPLAIN_SESS[id]||(EXPLAIN_SESS[id]={attempt:0,history:[],draft:''});
+ sess.draft=ans;
+ const nextAttempt=sess.attempt+1;
+ let fb=document.getElementById('rec-fb-'+id);
+ if(!fb){fb=document.createElement('div');fb.id='rec-fb-'+id;host.appendChild(fb);}
+ const goBtn=document.getElementById('rec-go-'+id);
+ if(goBtn){goBtn.disabled=true;goBtn.textContent='🧭 Коуч читает (попытка '+nextAttempt+')…';}
+ fb.innerHTML='<div class="whybox" style="margin-top:10px">🧭 ИИ-коуч разбирает твоё объяснение (попытка '+nextAttempt+')… 5–15 сек. Твой текст сохранён выше.</div>';
+ fetch(graderURL()+'/grade?k='+CLOUD_KEY,{method:'POST',headers:{'content-type':'application/json'},
+  body:JSON.stringify({kind:'explain',lesson_title:lessonTitle(id),recall:masteryBank()[id].recall,answer:ans,attempt:nextAttempt,prevHistory:sess.history.slice(-2)})})
  .then(r=>r.json()).then(j=>{
   if(j.error)throw new Error(j.error);
-  const sc=j.score!=null?+j.score:null;
-  const needRefine=sc!=null&&sc<75&&((j.missed||[]).length||(j.wrong||[]).length);
-  host.innerHTML='<div class="mh">🧭 Разбор объяснения'+(sc!=null?': '+sc+'/100':'')+'</div>'+
-   ((j.covered||[]).length?'<p style="font-size:13.5px">✅ <b>Передал верно:</b> '+j.covered.map(esc).join(' · ')+'</p>':'')+
-   ((j.missed||[]).length?'<div class="v26-ch-qs"><div class="v26-ch-qt">🤔 Докрути объяснение — ответь на эти вопросы:</div><ol>'+j.missed.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol></div>':'')+
-   ((j.wrong||[]).length?'<p style="font-size:13.5px;color:var(--bad)">✖ <b>Неточность:</b> '+j.wrong.map(esc).join(' · ')+'</p>':'')+
-   (j.next?'<p style="color:var(--muted);font-size:13.5px">💡 '+esc(j.next)+'</p>':'')+
-   '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'+
-    (needRefine?'<button class="bigbtn" onclick="v26RefineExplain(\''+id+'\')">✏️ Доработать объяснение</button>':'')+
-    '<button class="bigbtn'+(needRefine?' ghost':'')+'" onclick="nextMQ()">Шаг 2 — вопросы ▶</button>'+
-    '<button class="bigbtn ghost" onclick="revealRecall(\''+id+'\')">Сверить с ключевыми идеями</button>'+
-   '</div>';
- }).catch(e=>{toast('ИИ недоступен ('+e.message+') — сверься сам');revealRecall(id);});
+  const sc=j.score!=null?Math.max(0,Math.min(100,+j.score)):null;
+  sess.attempt=nextAttempt;
+  sess.history.push({answer:ans,score:sc,missed:j.missed||[]});
+  const good=sc!=null&&sc>=80;
+  fb.innerHTML='<div class="v26-coach" style="margin-top:12px">'+
+   '<div class="v26-ch-h"><span class="v26-ch-badge">🧭 ИИ-коуч · попытка '+nextAttempt+'</span><b>'+(sc!=null?sc+'/100':'проверено')+(good?' · отлично!':' · можно докрутить выше')+'</b></div>'+
+   (j.growth?'<div class="v26-ch-growth">📈 <b>Что усилилось:</b> '+esc(j.growth)+'</div>':'')+
+   ((j.covered||[]).length?'<div class="v26-ch-sec"><b>✅ Уже хорошо передал:</b> '+j.covered.map(esc).join('; ')+'</div>':'')+
+   ((j.missed||[]).length?'<div class="v26-ch-qs"><div class="v26-ch-qt">🤔 Что дописать в ответе выше (наводящие вопросы):</div><ol>'+j.missed.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol></div>':'')+
+   ((j.wrong||[]).length?'<div class="v26-ch-sec" style="color:var(--bad)"><b>✖ Неточность (поправь выше):</b> '+j.wrong.map(esc).join('; ')+'</div>':'')+
+   (j.next?'<div class="v26-ch-chal"><b>💡 Совет коуча:</b> '+esc(j.next)+'</div>':'')+
+   '<div class="v26-ch-acts">'+
+    '<button type="button" class="bigbtn'+(good?' ghost':'')+'" onclick="aiExplain(\''+id+'\')">🔄 Проверить ещё раз</button>'+
+    '<button type="button" class="bigbtn'+(good?'':' ghost')+'" onclick="nextMQ()">Шаг 2 — вопросы ▶</button>'+
+    '<button type="button" class="bigbtn ghost" onclick="revealRecall(\''+id+'\')">Показать ключевые идеи</button>'+
+   '</div></div>';
+  const acts=document.getElementById('rec-acts-'+id);
+  if(acts){
+   acts.innerHTML=
+    '<button type="button" class="bigbtn'+(good?' ghost':'')+'" id="rec-go-'+id+'" onclick="aiExplain(\''+id+'\')">🔄 Проверить ещё раз</button>'+
+    '<button type="button" class="bigbtn'+(good?'':' ghost')+'" data-nextmq="1" onclick="nextMQ()">Шаг 2 — вопросы ▶</button>'+
+    '<button type="button" class="bigbtn ghost" onclick="revealRecall(\''+id+'\')">Показать ключевые идеи</button>';
+  }
+ }).catch(e=>{
+  if(goBtn){goBtn.disabled=false;goBtn.textContent='🔄 Проверить ещё раз';}
+  fb.innerHTML='<div class="co err" style="margin-top:10px"><span class="ct">ИИ не ответил</span>'+esc(e.message)+'. Можешь попробовать ещё раз или свериться с ключевыми идеями сам.</div>';
+ });
 };
 
 // Быстрый поиск без layout-thrashing (кэшируем textContent вместо 314 reflow innerText на каждую букву)

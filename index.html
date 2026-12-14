@@ -3,7 +3,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎓</text></svg>">
 <title>Marketing Systems Academy — стать senior-маркетологом</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{
  --font-ui:'Manrope',system-ui,sans-serif; --font-body:'Manrope',system-ui,sans-serif;
@@ -891,6 +891,10 @@ body.v26-side-off .main{margin:0 auto}
 @media(max-width:900px){
  .v26-menu-fab,.v26-hide-side{display:none !important}
 }
+
+.v26-ms-stale{margin:0 0 10px;padding:9px 12px;border-radius:10px;border:1px solid var(--badline,#e5b4b4);background:var(--badbg,#fff5f5);font-size:13px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.v26-stale-btn{border:1px solid var(--badline,#e5b4b4);background:var(--card);color:var(--ink);padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer}
+.v26-stale-btn:hover{border-color:var(--accent);color:var(--accent)}
 
 </style></head><body><div class="app">
 <aside class="side"><div class="brand">Marketing <span>Systems</span> Academy</div>
@@ -6560,6 +6564,11 @@ window.v26Lesson=function(v){
   const foot=v.querySelector(':scope > .lesson-foot');
   if(foot)foot.prepend(box);else v.appendChild(box);
  }
+ // Фикс сломанной ссылки в прогнозе до урока («⬇ сразу к проверке мастерства»): #mst-id скрыт внутри вкладки хаба!
+ const preLink=v.querySelector('#pre-'+v.id+' a[onclick*="mst-"]');
+ if(preLink){
+  preLink.setAttribute('onclick','v26OpenPracticeTab(\''+v.id+'\',\'mastery\');const h=document.getElementById(\'v26-phub-'+v.id+'\');if(h)h.scrollIntoView({behavior:\'smooth\',block:\'start\'});return false');
+ }
  buildPracticeHub(v,matched);
 };
 
@@ -7302,23 +7311,70 @@ if(typeof examAns==='function'&&!examAns._v26c){
  };
  examAns._v26c=1;
 }
-// Фикс nextLesson: textContent работает даже когда уроки свёрнуты в <details> (innerText возвращал "")
+// Фикс lessonTitle и nextLesson: чистим номер урока (.n) и используем textContent (работает в свёрнутом <details>)
+function cleanNavTitle(el){
+ if(!el)return '';
+ const cl=el.cloneNode(true);
+ cl.querySelectorAll('.n,.dot,.badge').forEach(x=>x.remove());
+ return (cl.textContent||'').trim();
+}
+window.lessonTitle=function(id){
+ const n=document.querySelector('.nl[data-t="'+id+'"]');
+ return n?cleanNavTitle(n):id;
+};
 window.nextLesson=function(fromId){
- const cleanTitle=el=>{
-  if(!el)return '';
-  const cl=el.cloneNode(true);
-  cl.querySelectorAll('.n,.dot,.badge').forEach(x=>x.remove());
-  return (cl.textContent||'').trim();
- };
  if(!fromId&&S.last&&!S.done.includes(S.last)&&isLesson(S.last)){
   const t=document.querySelector('.nl[data-t="'+S.last+'"]');
-  return {id:S.last,title:t?cleanTitle(t):S.last};
+  return {id:S.last,title:t?cleanNavTitle(t):S.last};
  }
  const list=[...document.querySelectorAll('.nl[data-lesson="1"]')];
  const idx=fromId?list.findIndex(n=>n.dataset.t===fromId):-1;
  const ordered=idx>=0?[...list.slice(idx+1),...list.slice(0,idx)]:list;
  const nxt=ordered.find(n=>!S.done.includes(n.dataset.t));
- return nxt?{id:nxt.dataset.t,title:cleanTitle(nxt)}:null;
+ return nxt?{id:nxt.dataset.t,title:cleanNavTitle(nxt)}:null;
+};
+
+// Защита от случайного спойлера эталона в Ситуации урока без попытки
+window.revealSitu=function(id){
+ const ta=document.getElementById('situ-inp-'+id);
+ if(ta&&ta.value.trim().length<20){
+  if(!confirm('Ты ещё не написал свой ответ. Открыть эталон без попытки? Так навык почти не растёт.'))return;
+ }
+ const box=document.getElementById('situ-res-'+id);
+ if(box)box.innerHTML=situModel(id);
+};
+
+// Улучшенный Teach-back (aiExplain): после наводящих вопросов коуча можно ДОРАБОТАТЬ объяснение, а не терять текст!
+const EXPLAIN_DRAFT={};
+window.v26RefineExplain=function(id){
+ const host=document.getElementById('mst-'+id);if(!host)return;
+ renderRecall(id);
+ const ta=host.querySelector('textarea');
+ if(ta&&EXPLAIN_DRAFT[id]){ta.value=EXPLAIN_DRAFT[id];ta.focus();}
+};
+window.aiExplain=function(id){
+ const host=document.getElementById('mst-'+id);if(!host)return;
+ const ta=host.querySelector('textarea');const ans=(ta?ta.value:'').trim();
+ if(ans.length<25){toast('Объясни хотя бы в пару предложений');return;}
+ EXPLAIN_DRAFT[id]=ans;
+ host.querySelectorAll('button').forEach(b=>{b.disabled=true;});
+ const b0=host.querySelector('button');if(b0)b0.textContent='🧭 Коуч читает объяснение…';
+ fetch(graderURL()+'/grade?k='+CLOUD_KEY,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({kind:'explain',lesson_title:lessonTitle(id),recall:masteryBank()[id].recall,answer:ans})})
+ .then(r=>r.json()).then(j=>{
+  if(j.error)throw new Error(j.error);
+  const sc=j.score!=null?+j.score:null;
+  const needRefine=sc!=null&&sc<75&&((j.missed||[]).length||(j.wrong||[]).length);
+  host.innerHTML='<div class="mh">🧭 Разбор объяснения'+(sc!=null?': '+sc+'/100':'')+'</div>'+
+   ((j.covered||[]).length?'<p style="font-size:13.5px">✅ <b>Передал верно:</b> '+j.covered.map(esc).join(' · ')+'</p>':'')+
+   ((j.missed||[]).length?'<div class="v26-ch-qs"><div class="v26-ch-qt">🤔 Докрути объяснение — ответь на эти вопросы:</div><ol>'+j.missed.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol></div>':'')+
+   ((j.wrong||[]).length?'<p style="font-size:13.5px;color:var(--bad)">✖ <b>Неточность:</b> '+j.wrong.map(esc).join(' · ')+'</p>':'')+
+   (j.next?'<p style="color:var(--muted);font-size:13.5px">💡 '+esc(j.next)+'</p>':'')+
+   '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'+
+    (needRefine?'<button class="bigbtn" onclick="v26RefineExplain(\''+id+'\')">✏️ Доработать объяснение</button>':'')+
+    '<button class="bigbtn'+(needRefine?' ghost':'')+'" onclick="nextMQ()">Шаг 2 — вопросы ▶</button>'+
+    '<button class="bigbtn ghost" onclick="revealRecall(\''+id+'\')">Сверить с ключевыми идеями</button>'+
+   '</div>';
+ }).catch(e=>{toast('ИИ недоступен ('+e.message+') — сверься сам');revealRecall(id);});
 };
 
 // Быстрый поиск без layout-thrashing (кэшируем textContent вместо 314 reflow innerText на каждую букву)
@@ -7434,47 +7490,53 @@ if(typeof startExam==='function'&&!startExam._v26v){
  startExam._v26v=1;
 }
 
-/* ---------- 12. Единое окно дня («Миссия дня») + автовозврат + чистка меню ---------- */
+/* ---------- 12. Единое окно дня («Миссия дня») + многоурочный поток + чистка меню ---------- */
 let MISSION_FLOW=null,MISSION_TIMER=null;
 function missionAutoReturnOn(){return S.missionAutoReturn!==false;}
 window.toggleMissionAutoReturn=function(v){S.missionAutoReturn=Boolean(v);save();};
+
+function staleLessons(){
+ return S.done.filter(id=>isLesson(id)&&S.mastery&&S.mastery[id]&&S.mastery[id].stale);
+}
 
 function buildDailyMission(){
  const t=tc();
  const due=dueCards().length;
  const steps=[];
- // Шаг 1: Карточки FSRS
- const cardGoal=Math.min(Math.max(due,0),10);
+ // Шаг 1: Карточки FSRS (честный счётчик без «сделано 3 из 1»)
  const cardsDone=t.cards>=10||due===0;
+ const rem=Math.min(due,Math.max(1,10-t.cards));
  steps.push({
   key:'cards',
-  title:cardsDone?'Память разогрета (карточки)':'Разогрев памяти: '+cardGoal+' карточек',
-  sub:cardsDone?'На сегодня повторение закрыто':'Сделано '+Math.min(t.cards,10)+' из '+Math.max(cardGoal,1)+' · ~3 мин',
+  title:cardsDone?'Память разогрета ('+t.cards+' карточ.)':('Разогрев памяти: ещё '+rem+' '+plural(rem,'карточка','карточки','карточек')),
+  sub:cardsDone?(due>0?'Дневной минимум (10) закрыт · осталось в очереди '+due:'Очередь на сегодня пуста'):('В очереди: '+due+' · сделано сегодня: '+t.cards+' · ~3 мин'),
   act:'trainer',
   done:cardsDone,
   eta:'3 мин'
  });
- // Шаг 2: Главный урок дня
+ // Шаг 2: Урок(и) — минимум 1 в день, но всегда готов вести в следующий (2-й, 3-й, 5-й подряд!)
  const nxt=nextLesson();
  const lesDone=t.lessons>=1||!nxt;
  steps.push({
   key:'lesson',
-  title:lesDone?'Урок дня сдан ✓':('Урок дня: '+nxt.title),
-  sub:lesDone?(nxt?'Можно взять следующий: '+nxt.title:'Все уроки курса пройдены!'):'Прочитай + сдай проверку мастерства · ~15 мин',
+  title:!nxt?'Все уроки курса пройдены 🏆':(t.lessons>=1?('Уроки сегодня: '+t.lessons+' ✓ · дальше: '+nxt.title):('Урок: '+nxt.title)),
+  sub:!nxt?'Повторяй карточки и закрывай практику':(t.lessons>=1?'Минимум дня выполнен — нажми, чтобы сразу взять следующий урок':'Прочитай + сдай проверку мастерства · ~15 мин'),
   act:nxt?nxt.id:'home',
   lid:nxt?nxt.id:null,
   done:lesDone,
+  canContinue:Boolean(nxt),
   eta:'15 мин'
  });
- // Шаг 3: Живая практика дня — на старте (<3 уроков) даём Ситуацию с ИИ по текущему уроку, а не чужие формулы!
+ // Шаг 3: Живая практика дня — на старте (<3 уроков) даём Ситуацию с ИИ по текущему/последнему уроку
  const doneCntLs=S.done.filter(isLesson).length;
  const prDone=(t.practice||0)>=1;
- if(doneCntLs<3&&nxt){
+ const situTargetLid=(nxt&&(!S.situ||!S.situ[nxt.id]||!S.situ[nxt.id].done))?nxt.id:(S.done.filter(isLesson).slice(-1)[0]||(nxt?nxt.id:'f1'));
+ if(doneCntLs<3&&situTargetLid){
   steps.push({
    key:'practice',
-   title:prDone?'Живая практика закрыта ✓':'Практика: ситуация с ИИ-коучем по уроку',
-   sub:prDone?'Засчитано: ситуация, расчёт или ход мысли':'Примени метод урока «'+nxt.title+'» на живом кейсе · ~5 мин',
-   act:nxt.id,
+   title:prDone?'Живая практика закрыта ('+(t.practice||1)+') ✓':'Практика: ситуация с ИИ-коучем',
+   sub:prDone?'Можно решить ещё кейс, расчёт или ролевой диалог':'Примени метод урока «'+lessonTitle(situTargetLid)+'» · ~5 мин',
+   act:situTargetLid,
    tab:'situ',
    done:prDone,
    eta:'5 мин'
@@ -7483,21 +7545,21 @@ function buildDailyMission(){
   const prTarget=(doneCntLs%2===0)?'lab':'think';
   steps.push({
    key:'practice',
-   title:prDone?'Живая практика закрыта ✓':(prTarget==='lab'?'Практика: 1 расчёт по пройденному':'Практика: 1 разбор «Ход мысли»'),
-   sub:prDone?'Засчитано: расчёт, кейс, ход мысли или диалог':'Любая 1 задача в Практикуме, Мышлении или Ситуации урока · ~5 мин',
+   title:prDone?'Живая практика закрыта ('+(t.practice||1)+') ✓':(prTarget==='lab'?'Практика: 1 расчёт по пройденному':'Практика: 1 разбор «Ход мысли»'),
+   sub:prDone?'Можно решить ещё задачу для усиления':'Любая задача в Практикуме, Мышлении или Ситуации урока · ~5 мин',
    act:prTarget,
    done:prDone,
    eta:'5 мин'
   });
  }
- // Шаг 4: Экзамен (раз в 3 дня, НО только после минимум 3 пройденных уроков!)
+ // Шаг 4: Экзамен (раз в 3 дня, только после 3+ пройденных уроков)
  const lastExam=S.exams.length?S.exams[S.exams.length-1].date:null;
  const needExam=doneCntLs>=3&&(!lastExam||(new Date(today())-new Date(lastExam))/DAY>=3);
  if(needExam||t.exam>=1){
   steps.push({
    key:'exam',
-   title:t.exam>=1?'Экзамен пройден ✓':'Контрольный замер: Экзамен (12 вопросов)',
-   sub:t.exam>=1?'Отлично — следующий замер через 3 дня':'Перемешанные темы курса · ~8 мин',
+   title:t.exam>=1?'Экзамен пройден ✓':'Контрольный замер: Экзамен',
+   sub:t.exam>=1?'Отлично — следующий замер через 3 дня':'Перемешанные вопросы по пройденному · ~8 мин',
    act:'exam',
    done:t.exam>=1,
    eta:'8 мин'
@@ -7506,11 +7568,29 @@ function buildDailyMission(){
  return steps;
 }
 
+window.startLessonInFlow=function(lid){
+ const targetId=lid||(nextLesson()&&nextLesson().id);
+ if(!targetId){show('home');return;}
+ MISSION_FLOW={key:'lesson',title:'Урок: '+lessonTitle(targetId),act:targetId,lid:targetId,startedAt:Date.now(),completed:false,startPractice:tc().practice||0};
+ cancelMissionTimer();
+ show(targetId);
+ renderMissionBar();
+};
+
 window.startMissionStep=function(idx){
  const steps=buildDailyMission();
  const st=steps[idx]||steps.find(x=>!x.done);
  if(!st||!st.act){show('home');return;}
- MISSION_FLOW={key:st.key,title:st.title,act:st.act,lid:st.lid||null,startedAt:Date.now(),completed:false};
+ // Если открываем урок (даже если это 2-й или 3-й урок за сегодня!) — отслеживаем КОНКРЕТНО этот st.lid
+ if(st.key==='lesson'&&st.lid){
+  startLessonInFlow(st.lid);
+  return;
+ }
+ MISSION_FLOW={
+  key:st.key,title:st.title,act:st.act,lid:st.lid||null,tab:st.tab||null,
+  startedAt:Date.now(),completed:false,
+  startPractice:tc().practice||0,startCards:tc().cards||0,startExam:tc().exam||0
+ };
  cancelMissionTimer();
  if(st.act==='think')THI=null;
  show(st.act);
@@ -7526,8 +7606,11 @@ window.startMissionStep=function(idx){
 window.startNextMission=function(){
  const steps=buildDailyMission();
  const idx=steps.findIndex(x=>!x.done);
- if(idx<0){toast('🏆 Миссия дня уже полностью закрыта!');show('home');return;}
- startMissionStep(idx);
+ if(idx>=0){startMissionStep(idx);return;}
+ // Минимум дня уже выполнен — сразу ведём в следующий урок (если есть)!
+ const nxt=nextLesson();
+ if(nxt){startLessonInFlow(nxt.id);return;}
+ toast('🏆 Весь курс пройден!');show('home');
 };
 window.returnToMissionHome=function(){
  cancelMissionTimer();
@@ -7564,48 +7647,78 @@ function renderMissionBar(){
  }
  bar.classList.toggle('done',Boolean(MISSION_FLOW.completed));
  if(MISSION_FLOW.completed){
-  const hasNext=nextUndone>=0;
   const cd=MISSION_FLOW._cd;
+  if(MISSION_FLOW.key==='lesson'){
+   const lid=MISSION_FLOW.lid;
+   const situUndone=lid&&!(S.situ&&S.situ[lid]&&S.situ[lid].done);
+   const nx=nextLesson(lid);
+   bar.innerHTML=
+    '<div class="v26-mb-info"><b>✅ Урок сдан!</b> <span>Сегодня уроков: '+(tc().lessons||1)+' · выбери следующий шаг</span></div>'+
+    '<div class="v26-mb-acts">'+
+     (situUndone?'<button type="button" class="bigbtn ghost" onclick="v26OpenPracticeTab(\''+lid+'\',\'situ\');document.getElementById(\'v26-phub-'+lid+'\')?.scrollIntoView({behavior:\'smooth\'})">🎯 Ситуация с ИИ</button>':'')+
+     (nx?'<button type="button" class="bigbtn" onclick="startLessonInFlow(\''+nx.id+'\')">▶ Следующий урок: '+esc(nx.title.slice(0,26))+'</button>':'')+
+     '<button type="button" class="bigbtn ghost" onclick="returnToMissionHome()">🎯 В «Сегодня»</button>'+
+    '</div>';
+   return;
+  }
+  const hasNext=nextUndone>=0;
+  const nxLes=nextLesson();
   bar.innerHTML=
-   '<div class="v26-mb-info"><b>✅ Шаг выполнен!</b> <span>Миссия дня: '+doneCnt+' из '+steps.length+
+   '<div class="v26-mb-info"><b>✅ Шаг выполнен!</b> <span>План дня: '+doneCnt+' из '+steps.length+
     (cd!=null?' · возврат в «Сегодня» через '+cd+'с':'')+'</span></div>'+
    '<div class="v26-mb-acts">'+
-    (hasNext?'<button type="button" class="bigbtn" onclick="startMissionStep('+nextUndone+')">▶ Дальше: '+esc(steps[nextUndone].title.slice(0,32))+'</button>':'')+
-    '<button type="button" class="bigbtn '+(hasNext?'ghost':'')+'" onclick="returnToMissionHome()">🎯 В окно дня</button>'+
+    (hasNext?'<button type="button" class="bigbtn" onclick="startMissionStep('+nextUndone+')">▶ Дальше: '+esc(steps[nextUndone].title.slice(0,30))+'</button>':(nxLes?'<button type="button" class="bigbtn" onclick="startLessonInFlow(\''+nxLes.id+'\')">▶ Следующий урок</button>':''))+
+    '<button type="button" class="bigbtn ghost" onclick="returnToMissionHome()">🎯 В «Сегодня»</button>'+
     (cd!=null?'<button type="button" class="bigbtn ghost" onclick="v26CancelAutoReturn()">Остаться</button>':'')+
    '</div>';
  }else{
   bar.innerHTML=
-   '<div class="v26-mb-info"><span class="v26-mb-dot">🎯</span><b>Миссия дня · шаг '+(curIdx>=0?curIdx+1:1)+'/'+steps.length+':</b> <span>'+esc(MISSION_FLOW.title)+'</span></div>'+
-   '<div class="v26-mb-acts"><button type="button" class="bigbtn ghost" onclick="returnToMissionHome()">← В окно дня</button></div>';
+   '<div class="v26-mb-info"><span class="v26-mb-dot">🎯</span><b>'+
+    (MISSION_FLOW.key==='lesson'?'В потоке:':('План дня · шаг '+(curIdx>=0?curIdx+1:1)+'/'+steps.length+':'))+
+    '</b> <span>'+esc(MISSION_FLOW.title)+'</span></div>'+
+   '<div class="v26-mb-acts"><button type="button" class="bigbtn ghost" onclick="returnToMissionHome()">← В «Сегодня»</button></div>';
  }
 }
 
 window.v26OnMissionEvent=function(evKey){
  if(!MISSION_FLOW||MISSION_FLOW.completed)return;
- const steps=buildDailyMission();
- const st=steps.find(s=>s.key===MISSION_FLOW.key);
- if(st&&st.done){
-  MISSION_FLOW.completed=true;
-  if(missionAutoReturnOn()){
+ const t=tc();
+ let isDone=false;
+ if(MISSION_FLOW.key==='lesson'){
+  // Отслеживаем именно ТЕКУЩИЙ урок lid (работает и для 2-го, и для 5-го урока за день!)
+  isDone=Boolean(MISSION_FLOW.lid&&S.done.includes(MISSION_FLOW.lid));
+ }else if(MISSION_FLOW.key==='practice'){
+  isDone=(t.practice||0)>(MISSION_FLOW.startPractice||0);
+ }else if(MISSION_FLOW.key==='exam'){
+  isDone=(t.exam||0)>(MISSION_FLOW.startExam||0);
+ }else if(MISSION_FLOW.key==='cards'){
+  const due=dueCards().length;
+  isDone=due===0||(t.cards>=10&&(t.cards>(MISSION_FLOW.startCards||0)));
+ }
+ if(!isDone)return;
+ MISSION_FLOW.completed=true;
+ // Для сдачи урока НЕ выкидываем таймером (иначе перебивает чтение результата и «План применения»)!
+ if(MISSION_FLOW.key==='lesson'||!missionAutoReturnOn()){
+  renderMissionBar();
+  return;
+ }
+ cancelMissionTimer();
+ MISSION_FLOW._cd=4;
+ renderMissionBar();
+ MISSION_TIMER=setInterval(()=>{
+  if(!MISSION_FLOW||!MISSION_FLOW.completed){cancelMissionTimer();return;}
+  // Если пользователь печатает в поле — ставим автовозврат на паузу
+  const ae=document.activeElement;
+  if(ae&&(ae.tagName==='TEXTAREA'||ae.tagName==='INPUT')){v26CancelAutoReturn();return;}
+  MISSION_FLOW._cd--;
+  if(MISSION_FLOW._cd<=0){
    cancelMissionTimer();
-   MISSION_FLOW._cd=4;
-   renderMissionBar();
-   MISSION_TIMER=setInterval(()=>{
-    if(!MISSION_FLOW||!MISSION_FLOW.completed){cancelMissionTimer();return;}
-    MISSION_FLOW._cd--;
-    if(MISSION_FLOW._cd<=0){
-     cancelMissionTimer();
-     returnToMissionHome();
-     toast('✅ Шаг миссии закрыт! Готов к следующему.');
-    }else{
-     renderMissionBar();
-    }
-   },1000);
+   returnToMissionHome();
+   toast('✅ Шаг закрыт! Готов к следующему.');
   }else{
    renderMissionBar();
   }
- }
+ },1000);
 };
 
 function renderMissionHubHTML(){
@@ -7613,28 +7726,35 @@ function renderMissionHubHTML(){
  const doneCnt=steps.filter(s=>s.done).length;
  const pct=steps.length?Math.round(doneCnt/steps.length*100):100;
  const nextIdx=steps.findIndex(s=>!s.done);
+ const t=tc(),nxt=nextLesson();
  const wp=getWeakPatterns(4);
+ const stale=staleLessons();
+ const todaySummary=(t.lessons||0)+' '+plural(t.lessons||0,'урок','урока','уроков')+' · '+(t.cards||0)+' карточ. · '+(t.practice||0)+' практ.';
  return '<div class="v26-mission">'+
   '<div class="v26-ms-top">'+
-   '<div><div class="v26-ms-eyebrow">🎯 Единое окно дня · твой маршрут на сегодня</div>'+
-    '<h3 class="v26-ms-title">'+(nextIdx<0?'Миссия дня полностью закрыта 🏆':'Сегодня: '+doneCnt+' из '+steps.length+' шагов')+'</h3></div>'+
-   '<label class="v26-ms-auto" title="После завершения шага плавно возвращает обратно в окно дня"><input type="checkbox" '+(missionAutoReturnOn()?'checked':'')+' onchange="toggleMissionAutoReturn(this.checked)"> Автовозврат</label>'+
+   '<div><div class="v26-ms-eyebrow">🎯 Сегодня · '+todaySummary+'</div>'+
+    '<h3 class="v26-ms-title">'+(nextIdx<0?'Минимум дня закрыт 🏆 — можно идти дальше':'План на сегодня: '+doneCnt+' из '+steps.length)+'</h3></div>'+
+   '<label class="v26-ms-auto" title="После завершения быстрых тренировок (карточки/расчёт/экзамен) возвращает в «Сегодня»"><input type="checkbox" '+(missionAutoReturnOn()?'checked':'')+' onchange="toggleMissionAutoReturn(this.checked)"> Автовозврат</label>'+
   '</div>'+
   '<div class="prog" style="margin:8px 0 12px"><div class="progb" style="width:'+pct+'%"></div></div>'+
+  (stale.length?'<div class="v26-ms-stale">⚠️ <b>Поплыла память — подтверди мастерство:</b> '+stale.slice(0,3).map(id=>'<button type="button" class="v26-stale-btn" onclick="startLessonInFlow(\''+id+'\');setTimeout(()=>v26OpenPracticeTab(\''+id+'\',\'mastery\'),60)">'+esc(lessonTitle(id))+' →</button>').join(' ')+'</div>':'')+
   '<div class="v26-ms-list">'+
    steps.map((s,i)=>{
     const isNext=i===nextIdx;
+    const goLabel=s.key==='lesson'&&s.done&&s.canContinue?'Ещё урок ▶':(s.done?'Ещё раз':(isNext?'Начать ▶':'Открыть →'));
     return '<div class="v26-ms-step'+(s.done?' done':'')+(isNext?' next':'')+'" onclick="startMissionStep('+i+')">'+
      '<span class="v26-ms-num">'+(s.done?'✓':(i+1))+'</span>'+
      '<div class="v26-ms-body"><div class="v26-ms-st">'+esc(s.title)+'</div><div class="v26-ms-sub">'+esc(s.sub)+'</div></div>'+
-     '<span class="v26-ms-go">'+(s.done?'Повторить':(isNext?'Начать ▶':'Открыть →'))+'</span>'+
+     '<span class="v26-ms-go">'+goLabel+'</span>'+
     '</div>';
    }).join('')+
   '</div>'+
   '<div class="v26-ms-foot">'+
    (nextIdx>=0
-    ?'<button type="button" class="bigbtn" onclick="startNextMission()">▶ '+(doneCnt>0?'Идём дальше: ':'Начать миссию: ')+esc(steps[nextIdx].title)+'</button>'
-    :'<button type="button" class="bigbtn" onclick="show(\'roleplay\')">🎭 Бонус: ролевой диалог</button> <button type="button" class="bigbtn ghost" onclick="show(\'project\')">🧭 Продолжить «Мой проект»</button>')+
+    ?'<button type="button" class="bigbtn" onclick="startNextMission()">▶ '+(doneCnt>0?'Идём дальше: ':'Начать: ')+esc(steps[nextIdx].title)+'</button>'+(nxt&&steps[nextIdx].key!=='lesson'?' <button type="button" class="bigbtn ghost" onclick="startLessonInFlow(\''+nxt.id+'\')">📖 Сразу к уроку: '+esc(nxt.title.slice(0,28))+'</button>':'')
+    :(nxt
+      ?'<button type="button" class="bigbtn" onclick="startLessonInFlow(\''+nxt.id+'\')">▶ Взять следующий урок: '+esc(nxt.title)+'</button> <button type="button" class="bigbtn ghost" onclick="show(\'roleplay\')">🎭 Ролевой диалог</button> <button type="button" class="bigbtn ghost" onclick="show(\'project\')">🧭 Мой проект</button>'
+      :'<button type="button" class="bigbtn" onclick="show(\'roleplay\')">🎭 Ролевой диалог</button> <button type="button" class="bigbtn ghost" onclick="show(\'project\')">🧭 Мой проект</button>'))+
   '</div>'+
   (wp.length?'<div class="v26-ms-wp">🧭 <b>Фокус твоего ИИ-коуча сейчас:</b> '+wp.map(x=>'<span class="v26-wp-pill">'+esc(x)+'</span>').join(' ')+'</div>':'')+
  '</div>';
@@ -7845,6 +7965,7 @@ function reorganizeSidebar(){
 }
 
 function initV26(){
+ if(initV26._ran)return;initV26._ran=1;
  applyTheme();
  migrateNotesToDraft();
  // Кнопки поиска и темы в сайдбаре
@@ -7887,7 +8008,16 @@ function initV26(){
   const baseShow=show;
   window.show=function(id){
    if(id!=='lab')stopSprint();
+   if(MISSION_FLOW&&isLesson(id)&&MISSION_FLOW.lid!==id&&!(MISSION_FLOW.key==='practice'&&MISSION_FLOW.act===id)){
+    cancelMissionTimer();
+    MISSION_FLOW={key:'lesson',title:'Урок: '+lessonTitle(id),act:id,lid:id,startedAt:Date.now(),completed:false,startPractice:tc().practice||0};
+   }
    baseShow.apply(this,arguments);
+   if(isLesson(id)){
+    const nl=document.querySelector('.nl[data-t="'+id+'"]');
+    const pg=nl?nl.closest('.v26-partgrp'):null;
+    if(pg)pg.open=true;
+   }
    if(id==='roleplay')renderRoleplay();
    if(id==='project')renderProject();
    if(id==='home')cancelMissionTimer();
@@ -7903,7 +8033,7 @@ function initV26(){
   navigator.serviceWorker.register('./sw.js').catch(()=>{});
  }
 }
-if(document.readyState==='complete')setTimeout(initV26,0);else window.addEventListener('load',()=>setTimeout(initV26,0));
+if(document.readyState!=='loading')setTimeout(initV26,30);else document.addEventListener('DOMContentLoaded',()=>setTimeout(initV26,30));
 })();
 </script>
 </body></html>
